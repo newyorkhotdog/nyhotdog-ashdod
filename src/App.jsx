@@ -878,18 +878,30 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
 
             {/* Messages */}
             {aiMessages.length > 0 && (
-              <div style={{ maxHeight: 420, overflowY: "auto", marginBottom: 12, display: "flex", flexDirection: "column", gap: 10 }} id="ai-messages">
+              <div style={{ maxHeight: 520, overflowY: "auto", marginBottom: 12, display: "flex", flexDirection: "column", gap: 10 }} id="ai-messages">
                 {aiMessages.map((m, i) => (
                   <div key={i} style={{ display: "flex", justifyContent: m.role === "user" ? "flex-end" : "flex-start" }}>
                     <div style={{
-                      maxWidth: "85%", padding: "10px 14px", borderRadius: m.role === "user" ? "14px 14px 4px 14px" : "14px 14px 14px 4px",
+                      maxWidth: "90%", padding: "10px 14px", borderRadius: m.role === "user" ? "14px 14px 4px 14px" : "14px 14px 14px 4px",
                       background: m.role === "user" ? "#cc0000" : "#f8fafc",
-                      color: "#1e293b", fontSize: 13, lineHeight: 1.6,
+                      color: m.role === "user" ? "#fff" : "#1e293b", fontSize: 13, lineHeight: 1.7,
                       border: m.role === "assistant" ? "1px solid #e2e8f0" : "none",
-                      whiteSpace: "pre-wrap"
                     }}>
-                      {m.role === "assistant" && <div style={{ fontSize: 11, color: "#cc0000", marginBottom: 4, fontWeight: 700 }}>🤖 יועץ AI</div>}
-                      {m.content}
+                      {m.role === "assistant" && <div style={{ fontSize: 11, color: "#cc0000", marginBottom: 6, fontWeight: 700 }}>🤖 יועץ AI</div>}
+                      {m.role === "assistant"
+                        ? <div dangerouslySetInnerHTML={{ __html: m.content
+                            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                            .replace(/^### (.+)$/gm, '<div style="font-weight:800;font-size:14px;margin:10px 0 4px;color:#1e293b">$1</div>')
+                            .replace(/^## (.+)$/gm, '<div style="font-weight:800;font-size:15px;margin:12px 0 6px;color:#cc0000">$1</div>')
+                            .replace(/^# (.+)$/gm, '<div style="font-weight:900;font-size:16px;margin:12px 0 6px;color:#cc0000">$1</div>')
+                            .replace(/^- (.+)$/gm, '<div style="margin:3px 0;padding-right:12px">• $1</div>')
+                            .replace(/^✅ (.+)$/gm, '<div style="color:#16a34a;margin:3px 0">✅ $1</div>')
+                            .replace(/^⚠️ (.+)$/gm, '<div style="color:#d97706;margin:3px 0">⚠️ $1</div>')
+                            .replace(/^❌ (.+)$/gm, '<div style="color:#dc2626;margin:3px 0">❌ $1</div>')
+                            .replace(/\n/g, '<br/>')
+                        }} />
+                        : m.content
+                      }
                     </div>
                   </div>
                 ))}
