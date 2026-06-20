@@ -509,7 +509,7 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
+          model: "claude-sonnet-4-5",
           max_tokens: 1000,
           system: systemPrompt,
           messages: history.map(m => ({ role: m.role, content: m.content }))
@@ -1181,7 +1181,7 @@ function Invoices({ invoices, setInvoices, suppliers, products, setSuppliers, se
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
+          model: "claude-sonnet-4-5",
           max_tokens: 1500,
           messages: [{
             role: "user",
@@ -3200,7 +3200,7 @@ function Deliveries({ deliveries, setDeliveries, suppliers, products, setSupplie
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
+          model: "claude-sonnet-4-5",
           max_tokens: 1000,
           messages: [{ role: "user", content: [
             { type: isPdf ? "document" : "image", source: { type: "base64", media_type: mediaType, data: base64 } },
