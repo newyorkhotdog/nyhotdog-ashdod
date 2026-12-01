@@ -443,7 +443,45 @@ export default function App() {
       if (!opts.dryRun && changes.length > 0) uSetSales((prev) => apply(prev, rows).next);
       return { ok: true, branch: BRANCH_ID, dryRun: !!opts.dryRun, days: valid(rows).length, changed: changes.length, changes };
     };
-    return () => { delete window.nyhSync; };
+    // שעות עובדים: שורות של { date, name, hours } משעון הנוכחות בקופה. עובד משויך לפי שם, ועובד שלא קיים במערכת לא נוצר לבד
+    const norm = (t) => String(t || "").replace(/\s+/g, " ").trim();
+    const findEmp = (name) => {
+      const n = norm(name);
+      if (!n) return null;
+      const exact = employees.filter((e) => norm(e.name) === n);
+      if (exact.length === 1) return exact[0];
+      const loose = employees.filter((e) => norm(e.name) && (n.includes(norm(e.name)) || norm(e.name).includes(n)));
+      return loose.length === 1 ? loose[0] : null;
+    };
+    const applyHours = (list, rows) => {
+      let next = [...list];
+      const changes = [];
+      const unmatched = new Set();
+      for (const r of valid(rows)) {
+        const h = Math.round(Number(r.hours) * 100) / 100;
+        if (!(h > 0) || h > 24) continue;
+        const emp = findEmp(r.name);
+        if (!emp) { unmatched.add(norm(r.name)); continue; }
+        const mine = next.filter((x) => x.date === r.date && x.employeeId === emp.id);
+        const before = mine.reduce((a, x) => a + (parseFloat(x.hours) || 0), 0);
+        if (mine.length > 0 && Math.abs(before - h) < 0.01) continue;
+        changes.push({ date: r.date, name: emp.name, before: mine.length ? Math.round(before * 100) / 100 : null, after: h });
+        if (mine.length > 0) {
+          const keep = mine[0].id;
+          next = next.filter((x) => !(x.date === r.date && x.employeeId === emp.id && x.id !== keep)).map((x) => (x.id === keep ? { ...x, hours: String(h) } : x));
+        } else {
+          next.push({ id: `sync-${r.date}-${emp.id}`, date: r.date, employeeId: emp.id, hours: String(h) });
+        }
+      }
+      return { next, changes, unmatched: [...unmatched] };
+    };
+    window.nyhSyncHours = (rows, opts = {}) => {
+      if (!loaded) return { ok: false, error: "הנתונים עוד לא נטענו" };
+      const { changes, unmatched } = applyHours(hours, rows);
+      if (!opts.dryRun && changes.length > 0) uSetHours((prev) => applyHours(prev, rows).next);
+      return { ok: true, branch: BRANCH_ID, dryRun: !!opts.dryRun, changed: changes.length, changes, unmatched, employees: employees.map((e) => e.name) };
+    };
+    return () => { delete window.nyhSync; delete window.nyhSyncHours; };
   });
 
   if (!loaded) return (
