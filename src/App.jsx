@@ -26,9 +26,197 @@ const STORAGE_KEYS = {
 
 const DEFAULT_SETTINGS = { greenMax: 28, yellowMax: 32, laborGreenMax: 25, laborYellowMax: 30, expenseGreenMax: 20, expenseYellowMax: 28 };
 
-const BRANCH_ID = "ashdod"; // שנה ל-"yavne" עבור סניף יבנה
+const BRANCH_ID = "ashdod"; // "ashdod" עבור סניף אשדוד
 const BRANCH_NAME = BRANCH_ID === "ashdod" ? "אשדוד" : BRANCH_ID === "yavne" ? "יבנה" : BRANCH_ID;
-const BRANCH_COLOR = BRANCH_ID === "yavne" ? { main: "#16a34a", dark: "#14532d", border: "#15803d", light: "#bbf7d0" } : { main: "#cc0000", dark: "#8b0000", border: "#b91c1c", light: "#fecaca" };
+const BRANCH_COLOR = BRANCH_ID === "yavne" ? { main: "#2E9E6B" } : { main: "#D9645C" };
+
+// ───────── שפה עיצובית: שילוט הרכבת התחתית של ניו יורק ─────────
+const T = {
+  ink: "#1F2A26", rail: "#000000", page: "#F6F8F6", card: "#FFFFFF",
+  line: "#E3E9E5", line2: "#CCD6D0", mute: "#5F6B66", faint: "#93A09A",
+  red: "#D9645C", green: "#2E9E6B", yellow: "#EBC85A", amber: "#B8862B",
+  blue: "#4F7FBF", orange: "#E08A4F", purple: "#9A6FB8",
+  redBg: "#FBECEA", greenBg: "#E7F4EC", yellowBg: "#FCF4D9",
+  num: "'Barlow Condensed', 'IBM Plex Sans Hebrew', 'Segoe UI', sans-serif",
+};
+const ON_DARK = { [T.green]: "#1F7550", [T.amber]: "#8A6410", [T.red]: "#B4433B" }; // צבע טקסט לפי מצב
+const nis = (n) => Math.round(Number(n) || 0).toLocaleString("he-IL");
+
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap');
+html, body { margin: 0; background: #F6F8F6; }
+.nyh-app { display: flex; min-height: 100vh; background: #F6F8F6; color: #1F2A26; font-family: 'IBM Plex Sans Hebrew', 'Segoe UI', Tahoma, sans-serif; font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+.nyh-app *, .nyh-app *::before, .nyh-app *::after { box-sizing: border-box; }
+.nyh-app button, .nyh-app input, .nyh-app select, .nyh-app textarea { font-family: inherit; }
+.nyh-app button:focus-visible, .nyh-app a:focus-visible { outline: 2px solid #4F7FBF; outline-offset: 2px; }
+.nyh-app input:focus, .nyh-app select:focus, .nyh-app textarea:focus { outline: 2px solid #2E9E6B !important; outline-offset: 1px; }
+.nyh-app table { border-collapse: collapse; }
+
+.nyh-bullet { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 26px; border-radius: 50%; font-weight: 700; font-size: 14px; line-height: 1; }
+
+.nyh-rail { flex: none; width: 236px; background: #fff; color: #1F2A26; border-inline-end: 1px solid #E3E9E5; position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; padding: 10px 14px 16px; }
+.nyh-brand { border-top: 3px solid #2E9E6B; padding: 16px 6px 18px; }
+.nyh-logo { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px; letter-spacing: 0.5px; line-height: 0.95; direction: ltr; text-align: right; }
+.nyh-logo span { display: block; font-weight: 500; font-size: 22px; letter-spacing: 0; }
+.nyh-branch { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 600; font-size: 15px; }
+.nyh-group { margin-top: 14px; }
+.nyh-group-name { color: #93A09A; font-size: 12px; font-weight: 500; padding: 0 6px 6px; }
+.nyh-nav { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; color: #3B4742; font-size: 15px; font-weight: 500; padding: 7px 6px; border-radius: 8px; cursor: pointer; text-align: start; }
+.nyh-nav:hover { background: #F1F6F3; color: #1F2A26; }
+.nyh-nav.is-on { background: #E7F4EC; color: #1F7550; font-weight: 700; }
+.nyh-nav-label { flex: 1; }
+.nyh-count { background: #D9645C; color: #fff; border-radius: 10px; min-width: 20px; padding: 1px 6px; font-size: 12px; font-weight: 700; text-align: center; }
+.nyh-count.is-quiet { background: #E3E9E5; color: #1F2A26; }
+.nyh-nav.is-on .nyh-count.is-quiet { background: #fff; color: #1F7550; }
+.nyh-save { margin-top: auto; padding: 16px 6px 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5F6B66; }
+.nyh-save::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2E9E6B; }
+.nyh-save.is-saving::before { background: #EBC85A; }
+.nyh-save.is-error { color: #B4433B; font-weight: 700; }
+.nyh-save.is-error::before { background: #D9645C; }
+
+.nyh-body { flex: 1; min-width: 0; }
+.nyh-mtop { display: none; }
+.nyh-main { max-width: 1280px; padding: 28px 32px 48px; }
+.nyh-title { display: flex; align-items: center; gap: 14px; margin: 0 0 22px; font-size: 34px; font-weight: 700; line-height: 1.1; letter-spacing: -0.3px; }
+.nyh-title .nyh-bullet { width: 40px; height: 40px; font-size: 21px; }
+.nyh-bottom, .nyh-sheet { display: none; }
+.nyh-loading { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 12px; background: #F6F8F6; color: #1F2A26; font-family: 'IBM Plex Sans Hebrew', 'Segoe UI', sans-serif; font-size: 17px; font-weight: 600; }
+
+.nyh-card { background: #fff; border: 1px solid #E3E9E5; border-radius: 12px; padding: 20px; overflow-x: auto; }
+.nyh-card-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
+.nyh-kpi { background: #fff; border: 1px solid #E3E9E5; border-radius: 12px; padding: 14px 16px; }
+.nyh-kpi-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5F6B66; }
+.nyh-kpi-label i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.nyh-kpi-value { font-family: 'Barlow Condensed', 'IBM Plex Sans Hebrew', sans-serif; font-weight: 600; font-size: 32px; line-height: 1.15; margin-top: 4px; }
+.nyh-kpi-sub { font-size: 12px; color: #5F6B66; margin-top: 2px; }
+.nyh-btn { background: #23805A; color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.nyh-btn:hover { filter: brightness(1.08); }
+.nyh-btn:active { transform: translateY(1px); }
+.nyh-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px 2px 9px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.nyh-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+.nyh-sign { background: #E7F4EC; color: #1F2A26; border: 1px solid #CFE6D8; border-radius: 14px; padding: 10px 26px 26px; }
+.nyh-sign-head { border-top: 3px solid #2E9E6B; padding-top: 18px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.nyh-sign-label { font-size: 16px; font-weight: 500; color: #3B4742; }
+.nyh-sign-big { font-family: 'Barlow Condensed', 'IBM Plex Sans Hebrew', sans-serif; font-weight: 700; font-size: 84px; line-height: 1; margin: 6px 0 10px; direction: ltr; text-align: right; }
+.nyh-sign-big small { font-size: 44px; font-weight: 500; margin-inline-end: 6px; }
+.nyh-sign-empty { font-size: 30px; font-weight: 700; margin: 10px 0 8px; }
+.nyh-sign-sub { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 15px; color: #3B4742; }
+.nyh-sign-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nyh-mp { display: inline-flex; align-items: center; gap: 2px; background: #fff; border: 1px solid #CCD6D0; border-radius: 10px; padding: 3px; }
+.nyh-mp button { width: 34px; height: 34px; border: 0; border-radius: 7px; background: none; color: #1F7550; font-size: 22px; line-height: 1; cursor: pointer; }
+.nyh-mp button:hover:not(:disabled) { background: #E7F4EC; }
+.nyh-mp button:disabled { color: #CCD6D0; cursor: default; }
+.nyh-mp select { border: 0; background: none; color: #1F2A26; font-size: 15px; font-weight: 600; padding: 6px 4px; cursor: pointer; text-align: center; text-align-last: center; }
+.nyh-app .nyh-mp select:focus { outline: 2px solid #2E9E6B !important; border-radius: 6px; }
+.nyh-ghost { background: #fff; color: #1F7550; border: 1px solid #B9D8C6; border-radius: 8px; padding: 8px 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.nyh-ghost:hover { background: #F1F6F3; }
+.nyh-sign-foot { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 18px; font-size: 12.5px; color: #5F6B66; }
+
+.nyh-route { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 30px; }
+.nyh-stop { position: relative; text-align: center; padding: 0 4px; }
+.nyh-stop::before { content: ""; position: absolute; top: 37px; inset-inline: 0; height: 6px; background: var(--line); }
+.nyh-stop:first-child::before { inset-inline-start: 50%; }
+.nyh-stop:last-child::before { inset-inline-end: 50%; }
+.nyh-stop-name { height: 22px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.nyh-stop-dot { position: relative; width: 20px; height: 20px; margin: 8px auto 10px; border-radius: 50%; background: #fff; border: 4px solid var(--line); }
+.nyh-stop.is-end .nyh-stop-dot { width: 28px; height: 28px; margin: 4px auto 6px; border-color: #fff; box-shadow: 0 0 0 2px var(--line); }
+.nyh-stop-amount { font-family: 'Barlow Condensed', 'IBM Plex Sans Hebrew', sans-serif; font-weight: 600; font-size: 26px; line-height: 1.1; direction: ltr; }
+.nyh-stop-note { font-size: 12.5px; color: #5F6B66; margin-top: 2px; }
+
+.nyh-gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.nyh-gauge { background: #fff; border: 1px solid #E3E9E5; border-radius: 12px; padding: 16px 18px 14px; }
+.nyh-gauge-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.nyh-gauge-label { font-size: 15px; font-weight: 600; }
+.nyh-gauge-num { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 52px; line-height: 1.05; margin-top: 2px; direction: ltr; text-align: right; }
+.nyh-gauge-num span { font-size: 28px; font-weight: 500; }
+.nyh-track { position: relative; display: flex; height: 8px; margin: 14px 0 8px; }
+.nyh-track i { height: 100%; }
+.nyh-track i:first-child { border-start-start-radius: 4px; border-end-start-radius: 4px; }
+.nyh-track i:nth-child(3) { flex: 1; border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.nyh-track b { position: absolute; top: -7px; width: 4px; height: 22px; margin-inline-start: -2px; background: #1F2A26; border-radius: 2px; box-shadow: 0 0 0 2px #fff; transition: inset-inline-start 0.5s ease; }
+.nyh-gauge-scale { font-size: 12.5px; color: #5F6B66; }
+.nyh-gauge-note { font-size: 12.5px; margin-top: 6px; }
+.nyh-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+
+@media (max-width: 900px) {
+  .nyh-rail { display: none; }
+  .nyh-mtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; color: #1F2A26; border-bottom: 1px solid #E3E9E5; padding: 10px 16px; position: sticky; top: 0; z-index: 30; }
+  .nyh-mtop .nyh-logo { font-size: 20px; text-align: left; }
+  .nyh-mtop .nyh-logo span { display: inline; font-size: 17px; margin-left: 5px; }
+  .nyh-mtop .nyh-branch { margin: 0; font-size: 14px; }
+  .nyh-mtop .nyh-save { margin: 0; padding: 0; font-size: 12px; }
+  .nyh-main { padding: 18px 14px 96px; }
+  .nyh-title { font-size: 26px; margin-bottom: 16px; }
+  .nyh-title .nyh-bullet { width: 32px; height: 32px; font-size: 17px; }
+  .nyh-bottom { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; inset-inline: 0; bottom: 0; z-index: 40; background: #fff; border-top: 1px solid #E3E9E5; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .nyh-bottom button { background: none; border: 0; color: #5F6B66; font-size: 11.5px; font-weight: 500; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; cursor: pointer; position: relative; }
+  .nyh-bottom button.is-on { color: #1F7550; font-weight: 700; }
+  .nyh-bottom button:not(.is-on) .nyh-bullet { opacity: 0.8; }
+  .nyh-bottom .nyh-count { position: absolute; top: -2px; inset-inline-start: calc(50% + 6px); }
+  .nyh-sheet { display: block; position: fixed; inset: 0; z-index: 50; background: #fff; color: #1F2A26; overflow-y: auto; padding: 14px 18px 110px; }
+  .nyh-sheet-head { border-top: 3px solid #2E9E6B; padding-top: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 22px; font-weight: 700; }
+  .nyh-sheet .nyh-nav { font-size: 17px; padding: 10px 6px; }
+  .nyh-main [style*="grid-template-columns"]:not(.nyh-keep) { grid-template-columns: 1fr !important; }
+  .nyh-gauges { grid-template-columns: 1fr; }
+  .nyh-tiles { grid-template-columns: 1fr 1fr; }
+  .nyh-card { padding: 16px 14px; }
+  .nyh-app input, .nyh-app select, .nyh-app textarea { font-size: 16px !important; }
+  .nyh-mp { display: flex; justify-content: space-between; }
+  .nyh-mp select { flex: 1; }
+  .nyh-sign { padding: 10px 18px 20px; }
+  .nyh-sign-big { font-size: 60px; }
+  .nyh-sign-big small { font-size: 32px; }
+  .nyh-route { grid-auto-flow: row; margin-top: 22px; }
+  .nyh-stop { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; column-gap: 12px; text-align: start; padding: 9px 0; }
+  .nyh-stop::before { top: 0; bottom: 0; height: auto; width: 6px; inset-inline: 11px auto; }
+  .nyh-stop:first-child::before { top: 50%; inset-inline-start: 11px; }
+  .nyh-stop:last-child::before { bottom: 50%; inset-inline-end: auto; }
+  .nyh-stop-dot, .nyh-stop.is-end .nyh-stop-dot { grid-column: 1; grid-row: 1 / span 2; margin: 0 auto; }
+  .nyh-stop-name { grid-column: 2; grid-row: 1; height: auto; }
+  .nyh-stop-note { grid-column: 2; grid-row: 2; margin: 0; }
+  .nyh-stop-amount { grid-column: 3; grid-row: 1 / span 2; font-size: 24px; }
+}
+.nyh-flags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nyh-doc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.nyh-doc-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0 6px; }
+.nyh-doc-fields label > span, .nyh-dl label > span { display: block; font-size: 12.5px; color: #5F6B66; margin-bottom: 3px; }
+.nyh-dl { display: grid; grid-template-columns: minmax(0, 1fr) 84px 104px 96px; gap: 8px 12px; align-items: start; padding: 12px 0; border-top: 1px solid #E3E9E5; }
+.nyh-dl label > span { display: none; }
+.nyh-dl-head { border-top: 0; padding: 14px 0 6px; font-size: 12.5px; font-weight: 600; color: #5F6B66; }
+.nyh-dl-name { font-weight: 600; margin-bottom: 6px; }
+.nyh-dl-name small { font-weight: 400; color: #93A09A; }
+.nyh-dl-sum { font-weight: 700; padding-top: 8px; font-variant-numeric: tabular-nums; }
+.nyh-dl-flags { grid-column: 1 / -1; }
+.nyh-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #5F6B66; cursor: pointer; }
+.nyh-check input { width: 16px; height: 16px; accent-color: #2E9E6B; }
+.nyh-doc-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; border-top: 2px solid #CCD6D0; padding-top: 14px; margin-top: 4px; }
+.nyh-pages { display: flex; gap: 8px; flex-wrap: wrap; }
+.nyh-pages > button, .nyh-page-pick { position: relative; width: 76px; height: 100px; border: 1px solid #CCD6D0; border-radius: 8px; overflow: hidden; padding: 0; background: #F6F8F6; cursor: zoom-in; }
+.nyh-pages img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nyh-page-pick { cursor: default; }
+.nyh-page-pick > button { position: absolute; top: 3px; inset-inline-end: 3px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(31,42,38,.75); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
+.nyh-page-pdf { display: grid; place-items: center; height: 100%; font-weight: 700; color: #5F6B66; }
+.nyh-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(31,42,38,.9); display: flex; flex-direction: column; }
+.nyh-lightbox-bar { display: flex; gap: 8px; justify-content: flex-end; padding: 10px 12px; }
+.nyh-lightbox-scroll { flex: 1; overflow: auto; text-align: center; padding: 0 8px 16px; direction: ltr; }
+.nyh-lightbox-scroll img { max-width: 100%; max-height: 100%; cursor: zoom-in; border-radius: 6px; }
+.nyh-solo { max-width: 600px; margin: 0 auto; padding: 18px 14px 40px; }
+.nyh-solo-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+@media (max-width: 720px) {
+  .nyh-dl { grid-template-columns: 1fr 1fr 1fr; }
+  .nyh-dl-head { display: none; }
+  .nyh-dl-main { grid-column: 1 / -1; }
+  .nyh-dl label > span { display: block; }
+  .nyh-dl-sum { padding-top: 26px; text-align: end; }
+}
+label.nyh-btn, label.nyh-ghost { display: inline-block; }
+@media (prefers-reduced-motion: reduce) { .nyh-app * { transition: none !important; } }
+`;
+
+function GlobalStyle() {
+  return <style>{CSS}</style>;
+}
 
 async function load(key) {
   try {
@@ -60,30 +248,59 @@ function StatusBadge({ value, settings }) {
   const v = parseFloat(value);
   const isGreen = v <= settings.greenMax;
   const isYellow = !isGreen && v <= settings.yellowMax;
-  const color = isGreen ? "#22c55e" : isYellow ? "#f59e0b" : "#ef4444";
-  const bg = isGreen ? "#f0fdf4" : isYellow ? "#fffbeb" : "#fff5f5";
-  const label = isGreen ? "תקין ✓" : isYellow ? "גבולי ⚠" : "גבוה ✗";
+  const color = isGreen ? "#1F7550" : isYellow ? "#8A6410" : "#B4433B";
+  const bg = isGreen ? T.greenBg : isYellow ? T.yellowBg : T.redBg;
+  const label = isGreen ? "תקין" : isYellow ? "גבולי" : "גבוה";
   return (
-    <span style={{ background: bg, color, border: `1px solid ${color}`, borderRadius: 6, padding: "2px 10px", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>
-      {v}% — {label}
+    <span className="nyh-pill" style={{ background: bg, color }}>
+      {v}% {label}
     </span>
   );
 }
 
-const TABS = [
-  { id: "dashboard", label: "📊 דשבורד" },
-  { id: "suppliers", label: "🏭 ספקים" },
-  { id: "invoices", label: "🧾 חשבוניות" },
-  { id: "deliveries", label: "🚚 תעודות משלוח" },
-  { id: "sales", label: "💰 מכירות" },
-  { id: "hours", label: "👷 עובדים ושעות" },
-  { id: "inventory", label: "📦 מלאי" },
-  { id: "cash", label: "💵 הפקדת מזומן" },
-  { id: "pnl", label: "📈 רווח והפסד" },
-  { id: "tasks", label: "✅ משימות" },
-  { id: "notifications", label: "🔔 התראות" },
-  { id: "settings", label: "⚙️ הגדרות" },
+// ניווט: כל קבוצה היא "קו" בצבע משלו, כל מסך הוא תחנה
+const NAV = [
+  { group: "תמונת מצב", color: "#D9EEE1", text: "#1F7550", items: [
+    { id: "dashboard", name: "דשבורד", mark: "ד" },
+    { id: "pnl", name: "רווח והפסד", mark: "ר" },
+    { id: "tasks", name: "משימות", mark: "מ" },
+    { id: "notifications", name: "התראות", mark: "!" },
+  ] },
+  { group: "יום יום", color: "#FCF0C8", text: "#7A5B00", items: [
+    { id: "sales", name: "מכירות", mark: "₪" },
+    { id: "hours", name: "עובדים ושעות", mark: "ע" },
+    { id: "cash", name: "הפקדת מזומן", mark: "פ" },
+  ] },
+  { group: "רכש", color: "#DDE8F7", text: "#2F5FA8", items: [
+    { id: "intake", name: "קליטת תעודות", mark: "ק" },
+    { id: "invoices", name: "חשבוניות", mark: "ח" },
+    { id: "deliveries", name: "תעודות משלוח", mark: "ת" },
+    { id: "suppliers", name: "ספקים", mark: "ס" },
+  ] },
+  { group: "מערכת", color: "#ECEEF0", text: "#5F6B66", items: [
+    { id: "settings", name: "הגדרות", mark: "ה" },
+  ] },
 ];
+const TABS = NAV.flatMap((g) => g.items.map((t) => ({ ...t, line: g })));
+const QUICK_TABS = ["dashboard", "sales", "intake", "hours"];
+
+// חריגות מחיר: פריט בחשבונית שיקר ביותר מ-5% ממחיר הבסיס. התראה שהוסרה נשמרת בהגדרות ולא חוזרת.
+const alertKey = (a) => `${a.inv.id}:${a.item.id || a.item.productId}`;
+function getPriceAlerts(invoices, products, settings) {
+  const dismissed = new Set((settings && settings.dismissedAlerts) || []);
+  const alerts = [];
+  (invoices || []).forEach((inv) => {
+    (inv.items || []).forEach((item) => {
+      const prod = products.find((p) => p.id === item.productId);
+      if (prod && prod.basePrice > 0) {
+        const diff = ((parseFloat(item.price) - parseFloat(prod.basePrice)) / parseFloat(prod.basePrice)) * 100;
+        const a = { inv, item, prod, diff };
+        if (diff > 5 && !dismissed.has(alertKey(a))) alerts.push(a);
+      }
+    });
+  });
+  return alerts;
+}
 
 export default function App() {
   const [tab, setTab] = useState("dashboard");
@@ -97,17 +314,15 @@ export default function App() {
   const [pending, setPending] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [deliveries, setDeliveries] = useState([]);
-  const [inventory, setInventory] = useState([]);
-  const [inventoryCategories, setInventoryCategories] = useState([]);
   const [cashDeposits, setCashDeposits] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [fixedExpenses, setFixedExpenses] = useState([]);
   const [pettyCash, setPettyCash] = useState([]);
-  const [valuSettings, setValuSettings] = useState({ authToken: "", sessionToken: "" });
   const [lastUpdated, setLastUpdated] = useState({});
   const [transfers, setTransfers] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [saveStatus, setSaveStatus] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // saveQ: תור שמירה — מונע race conditions
   const saveQ = useRef({});
@@ -152,13 +367,10 @@ export default function App() {
   const uSetPending = (val) => setPending(prev => { const v = typeof val === "function" ? val(prev) : val; persist(STORAGE_KEYS.pending, v); return v; });
   const uSetExpenses = (val) => setExpenses(prev => { const v = typeof val === "function" ? val(prev) : val; persist(STORAGE_KEYS.expenses, v); return v; });
   const uSetDeliveries = (val) => setDeliveries(prev => { const v = typeof val === "function" ? val(prev) : val; persist(STORAGE_KEYS.deliveries, v); return v; });
-  const uSetInventory = (val) => setInventory(prev => { const v = typeof val === "function" ? val(prev) : val; persist(STORAGE_KEYS.inventory, v); return v; });
   const uSetCashDeposits = (val) => setCashDeposits(prev => { const v = typeof val === "function" ? val(prev) : val; persist(STORAGE_KEYS.cashDeposits, v); return v; });
-  const uSetInventoryCategories = (val) => setInventoryCategories(prev => { const v = typeof val === "function" ? val(prev) : val; persist(STORAGE_KEYS.inventoryCategories, v); return v; });
   const uSetTasks = (val) => setTasks(prev => { const v = typeof val === "function" ? val(prev) : val; persist(STORAGE_KEYS.tasks, v); return v; });
   const uSetFixedExpenses = (val) => setFixedExpenses(prev => { const v = typeof val === "function" ? val(prev) : val; persist(STORAGE_KEYS.fixedExpenses, v); return v; });
   const uSetPettyCash = (val) => setPettyCash(prev => { const v = typeof val === "function" ? val(prev) : val; persist(STORAGE_KEYS.pettyCash, v); return v; });
-  const uSetValuSettings = (val) => setValuSettings(prev => { const v = typeof val === "function" ? val(prev) : val; persist(STORAGE_KEYS.valuSettings, v); return v; });
   const uSetTransfers = (val) => setTransfers(prev => { const v = typeof val === "function" ? val(prev) : val; persist(STORAGE_KEYS.transfers, v); return v; });
 
   useEffect(() => {
@@ -174,13 +386,10 @@ export default function App() {
       [STORAGE_KEYS.pending]: setPending,
       [STORAGE_KEYS.expenses]: setExpenses,
       [STORAGE_KEYS.deliveries]: setDeliveries,
-      [STORAGE_KEYS.inventory]: setInventory,
       [STORAGE_KEYS.cashDeposits]: setCashDeposits,
-      [STORAGE_KEYS.inventoryCategories]: setInventoryCategories,
       [STORAGE_KEYS.tasks]: setTasks,
       [STORAGE_KEYS.fixedExpenses]: setFixedExpenses,
       [STORAGE_KEYS.pettyCash]: setPettyCash,
-      [STORAGE_KEYS.valuSettings]: (v) => setValuSettings(v || { authToken: "", sessionToken: "" }),
       [STORAGE_KEYS.lastUpdated]: (v) => setLastUpdated(v || {}),
       [STORAGE_KEYS.transfers]: (v) => setTransfers(v || []),
     };
@@ -201,62 +410,145 @@ export default function App() {
     return () => unsubs.forEach(u => u());
   }, []);
 
-  if (!loaded) return <div style={{ background: "#f1f5f9", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", color: "#1e293b" }}>טוען...</div>;
+  // סנכרון אוטומטי: המשימה היומית קוראת ל-window.nyhSync כדי להזין מכירות בלי העלאת קבצים
+  useEffect(() => {
+    const FIELDS = ["kupa", "wolt", "taprit", "mishlocha", "otherDelivery"];
+    const toPatch = (r) => Object.fromEntries(FIELDS.filter((k) => r[k] !== undefined && r[k] !== null && r[k] !== "" && isFinite(Number(r[k]))).map((k) => [k, String(Math.round(Number(r[k]) * 100) / 100)]));
+    const pick = (s) => Object.fromEntries(FIELDS.filter((k) => s[k] !== undefined).map((k) => [k, s[k]]));
+    const valid = (rows) => (Array.isArray(rows) ? rows : []).filter((r) => r && /^\d{4}-\d{2}-\d{2}$/.test(r.date));
+    const apply = (list, rows) => {
+      const next = [...list];
+      const changes = [];
+      for (const r of valid(rows)) {
+        const patch = toPatch(r);
+        if (Object.keys(patch).length === 0) continue;
+        const idx = next.findIndex((s) => s.date === r.date);
+        if (idx >= 0 && Object.keys(patch).every((k) => Number(next[idx][k] || 0) === Number(patch[k]))) continue;
+        const merged = idx >= 0 ? { ...next[idx], ...patch } : { id: "sync-" + r.date, date: r.date, kupa: "0", wolt: "0", ...patch };
+        changes.push({ date: r.date, before: idx >= 0 ? pick(next[idx]) : null, after: pick(merged) });
+        if (idx >= 0) next[idx] = merged; else next.push(merged);
+      }
+      return { next, changes };
+    };
+    window.nyhSync = (rows, opts = {}) => {
+      if (!loaded) return { ok: false, error: "הנתונים עוד לא נטענו" };
+      const { changes } = apply(sales, rows);
+      if (!opts.dryRun && changes.length > 0) uSetSales((prev) => apply(prev, rows).next);
+      return { ok: true, branch: BRANCH_ID, dryRun: !!opts.dryRun, days: valid(rows).length, changed: changes.length, changes };
+    };
+    return () => { delete window.nyhSync; };
+  });
+
+  if (!loaded) return (
+    <>
+      <GlobalStyle />
+      <div className="nyh-loading" dir="rtl">
+        <span className="nyh-bullet" style={{ background: BRANCH_COLOR.main, color: "#fff" }}>{BRANCH_NAME[0]}</span>
+        טוען את נתוני סניף {BRANCH_NAME}
+      </div>
+    </>
+  );
+
+  const current = TABS.find((t) => t.id === tab) || TABS[0];
+  const openTasks = tasks.filter((t) => !t.done).length;
+  const alertCount = pending.length + getPriceAlerts(invoices, products, settings).length;
+  const go = (id) => { setTab(id); setMenuOpen(false); window.scrollTo(0, 0); };
+  const saveText = saveStatus === "error" ? "שגיאת שמירה" : saveStatus === "saving" ? "שומר" : saveStatus === "ok" ? "נשמר" : "מחובר";
+  const saveBox = <div className={"nyh-save is-" + (saveStatus || "idle")}>{saveText}</div>;
+  const branchBox = (
+    <div className="nyh-branch">
+      <span className="nyh-bullet" style={{ background: BRANCH_COLOR.main, color: "#fff" }}>{BRANCH_NAME[0]}</span>
+      סניף {BRANCH_NAME}
+    </div>
+  );
+  // מסך צילום בלבד למנהל הסניף: אותה כתובת עם ‎#scan בסוף
+  if (window.location.hash === "#scan") return (
+    <div dir="rtl" className="nyh-solo">
+      <GlobalStyle />
+      <div className="nyh-solo-top">{branchBox}{saveBox}</div>
+      <DocIntake suppliers={suppliers} products={products} invoices={invoices} deliveries={deliveries} pending={pending} setPending={uSetPending} />
+    </div>
+  );
+  const navButton = (t) => (
+    <button key={t.id} onClick={() => go(t.id)} className={"nyh-nav" + (tab === t.id ? " is-on" : "")} aria-current={tab === t.id ? "page" : undefined}>
+      <span className="nyh-bullet" style={{ background: t.line.color, color: t.line.text }}>{t.mark}</span>
+      <span className="nyh-nav-label">{t.name}</span>
+      {t.id === "notifications" && alertCount > 0 && <span className="nyh-count">{alertCount}</span>}
+      {t.id === "tasks" && openTasks > 0 && <span className="nyh-count is-quiet">{openTasks}</span>}
+    </button>
+  );
+  const navGroups = NAV.map((g) => (
+    <div key={g.group} className="nyh-group">
+      <div className="nyh-group-name">{g.group}</div>
+      {TABS.filter((t) => t.line === g).map(navButton)}
+    </div>
+  ));
 
   return (
-    <div dir="rtl" style={{ minHeight: "100vh", background: "#f5f5f5", fontFamily: "'Segoe UI', Tahoma, sans-serif", color: "#1e293b" }}>
-      {/* HEADER */}
-      <div style={{ background: `linear-gradient(135deg, ${BRANCH_COLOR.main} 0%, ${BRANCH_COLOR.dark} 100%)`, borderBottom: `1px solid ${BRANCH_COLOR.border}`, padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ fontSize: 28 }}>🌭</span>
-          <div>
-            <div style={{ fontSize: 20, fontWeight: 800, color: "#ffffff", letterSpacing: 0.5 }}>New York Hotdog — מערכת ניהול פוד קוסט</div>
-            <div style={{ fontSize: 12, color: BRANCH_COLOR.light }}>סניף {BRANCH_NAME}</div>
-          </div>
-        </div>
-        {/* Save indicator */}
-        <div style={{ fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", gap: 6,
-          color: saveStatus === "error" ? "#fca5a5" : saveStatus === "ok" ? "#86efac" : saveStatus === "saving" ? "#fde68a" : "#ffffff66" }}>
-          {saveStatus === "error" && <span>❌ שגיאת שמירה!</span>}
-          {saveStatus === "ok" && <span>✅ נשמר</span>}
-          {saveStatus === "saving" && <span>💾 שומר...</span>}
-          {!saveStatus && <span style={{ fontSize: 11 }}>☁️ מחובר</span>}
-        </div>
-      </div>
+    <div dir="rtl" className="nyh-app">
+      <GlobalStyle />
 
-      {/* TABS */}
-      <div style={{ display: "flex", gap: 2, padding: "0 24px", borderBottom: "2px solid #e2e8f0", overflowX: "auto", background: "#ffffff" }}>
-        {TABS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)} style={{
-            background: "transparent",
-            color: tab === t.id ? "#cc0000" : "#64748b",
-            border: "none", borderBottom: tab === t.id ? "3px solid #cc0000" : "3px solid transparent",
-            borderRadius: 0, padding: "12px 16px",
-            cursor: "pointer", fontSize: 13, fontWeight: tab === t.id ? 700 : 400,
-            whiteSpace: "nowrap", transition: "all 0.2s", position: "relative"
-          }}>
-            {t.label}
-            {t.id === "notifications" && pending.length > 0 && (
-              <span style={{ position: "absolute", top: 4, left: 4, background: "#ef4444", color: "#fff", borderRadius: "50%", width: 18, height: 18, fontSize: 10, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{pending.length}</span>
-            )}
-          </button>
-        ))}
-      </div>
+      {/* שלט הניווט — דסקטופ */}
+      <aside className="nyh-rail">
+        <div className="nyh-brand">
+          <div className="nyh-logo">NEW YORK<span>hotdog</span></div>
+          {branchBox}
+        </div>
+        <nav>{navGroups}</nav>
+        {saveBox}
+      </aside>
 
-      <div style={{ padding: 24, background: "#f1f5f9", minHeight: "calc(100vh - 120px)" }}>
+      <div className="nyh-body">
+        {/* פס עליון — נייד */}
+        <div className="nyh-mtop">
+          {branchBox}
+          {saveBox}
+          <div className="nyh-logo">NEW YORK<span>hotdog</span></div>
+        </div>
+
+        <main className="nyh-main">
+          <h1 className="nyh-title">
+            <span className="nyh-bullet" style={{ background: current.line.color, color: current.line.text }}>{current.mark}</span>
+            {current.name}
+          </h1>
         {tab === "dashboard" && <Dashboard invoices={invoices} sales={sales} suppliers={suppliers} products={products} settings={settings} hours={hours} employees={employees} expenses={expenses} cashDeposits={cashDeposits} deliveries={deliveries} tasks={tasks} fixedExpenses={fixedExpenses} pettyCash={pettyCash} lastUpdated={lastUpdated} transfers={transfers} />}
-        {tab === "suppliers" && <Suppliers suppliers={suppliers} setSuppliers={uSetSuppliers} products={products} setProducts={uSetProducts} inventoryCategories={inventoryCategories} />}
-        {tab === "invoices" && <Invoices invoices={invoices} setInvoices={uSetInvoices} suppliers={suppliers} setSuppliers={uSetSuppliers} products={products} setProducts={uSetProducts} settings={settings} pending={pending} setPending={uSetPending} pettyCash={pettyCash} setPettyCash={uSetPettyCash} transfers={transfers} setTransfers={uSetTransfers} />}
-        {tab === "sales" && <Sales sales={sales} setSales={uSetSales} valuSettings={valuSettings} />}
+        {tab === "suppliers" && <Suppliers suppliers={suppliers} setSuppliers={uSetSuppliers} products={products} setProducts={uSetProducts} />}
+        {tab === "invoices" && <Invoices onScan={() => go("intake")} invoices={invoices} setInvoices={uSetInvoices} suppliers={suppliers} setSuppliers={uSetSuppliers} products={products} setProducts={uSetProducts} settings={settings} pending={pending} setPending={uSetPending} pettyCash={pettyCash} setPettyCash={uSetPettyCash} transfers={transfers} setTransfers={uSetTransfers} />}
+        {tab === "sales" && <Sales sales={sales} setSales={uSetSales} />}
         {tab === "hours" && <Hours hours={hours} setHours={uSetHours} employees={employees} setEmployees={uSetEmployees} sales={sales} settings={settings} />}
         {tab === "pnl" && <PnL sales={sales} invoices={invoices} hours={hours} employees={employees} expenses={expenses} deliveries={deliveries} fixedExpenses={fixedExpenses} setFixedExpenses={uSetFixedExpenses} pettyCash={pettyCash} />}
         {tab === "tasks" && <Tasks tasks={tasks} setTasks={uSetTasks} />}
-        {tab === "deliveries" && <Deliveries deliveries={deliveries} setDeliveries={uSetDeliveries} suppliers={suppliers} products={products} setSuppliers={uSetSuppliers} setProducts={uSetProducts} pending={pending} setPending={uSetPending} invoices={invoices} setInvoices={uSetInvoices} />}
-        {tab === "inventory" && <Inventory inventory={inventory} setInventory={uSetInventory} products={products} invoices={invoices} deliveries={deliveries} suppliers={suppliers} inventoryCategories={inventoryCategories} setSuppliers={uSetSuppliers} />}
+        {tab === "deliveries" && <Deliveries onScan={() => go("intake")} deliveries={deliveries} setDeliveries={uSetDeliveries} suppliers={suppliers} products={products} setSuppliers={uSetSuppliers} setProducts={uSetProducts} pending={pending} setPending={uSetPending} invoices={invoices} setInvoices={uSetInvoices} />}
         {tab === "cash" && <CashDeposits cashDeposits={cashDeposits} setCashDeposits={uSetCashDeposits} sales={sales} employees={employees} />}
-        {tab === "notifications" && <Notifications pending={pending} setPending={uSetPending} suppliers={suppliers} products={products} invoices={invoices} setInvoices={uSetInvoices} setSuppliers={uSetSuppliers} setProducts={uSetProducts} />}
-        {tab === "settings" && <Settings settings={settings} setSettings={uSetSettings} inventoryCategories={inventoryCategories} setInventoryCategories={uSetInventoryCategories} suppliers={suppliers} setSuppliers={uSetSuppliers} valuSettings={valuSettings} setValuSettings={uSetValuSettings} />}
+        {tab === "intake" && <DocIntake suppliers={suppliers} products={products} invoices={invoices} deliveries={deliveries} pending={pending} setPending={uSetPending} onReview={() => go("notifications")} />}
+        {tab === "notifications" && <Notifications deliveries={deliveries} setDeliveries={uSetDeliveries} settings={settings} setSettings={uSetSettings} pending={pending} setPending={uSetPending} suppliers={suppliers} products={products} invoices={invoices} setInvoices={uSetInvoices} setSuppliers={uSetSuppliers} setProducts={uSetProducts} />}
+        {tab === "settings" && <Settings settings={settings} setSettings={uSetSettings} />}
+        </main>
       </div>
+
+      {/* ניווט תחתון — נייד */}
+      <nav className="nyh-bottom">
+        {TABS.filter((t) => QUICK_TABS.includes(t.id)).map((t) => (
+          <button key={t.id} onClick={() => go(t.id)} className={tab === t.id && !menuOpen ? "is-on" : ""}>
+            <span className="nyh-bullet" style={{ background: t.line.color, color: t.line.text }}>{t.mark}</span>
+            {t.name === "עובדים ושעות" ? "שעות" : t.name}
+          </button>
+        ))}
+        <button onClick={() => setMenuOpen((o) => !o)} className={menuOpen || !QUICK_TABS.includes(tab) ? "is-on" : ""}>
+          <span className="nyh-bullet" style={{ background: "#ECEEF0", color: "#1F2A26" }}>{menuOpen ? "×" : "≡"}</span>
+          כל המסכים
+          {alertCount > 0 && <span className="nyh-count">{alertCount}</span>}
+        </button>
+      </nav>
+      {menuOpen && (
+        <div className="nyh-sheet">
+          <div className="nyh-sheet-head">
+            כל המסכים
+            {branchBox}
+          </div>
+          {navGroups}
+        </div>
+      )}
     </div>
   );
 }
@@ -406,23 +698,14 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
   const totalFixed = (fixedExpenses || []).reduce((a, e) => a + parseFloat(e.amount || 0), 0);
   const netProfit = netRevenue - totalCost - totalLaborCost - totalExpenses - totalFixed;
   const netProfitPct = parseFloat(pct(netProfit, netRevenue));
-  const netColor = netProfitPct >= 15 ? "#22c55e" : netProfitPct >= 5 ? "#f59e0b" : "#ef4444";
+  const netColor = netProfitPct >= 15 ? "#2E9E6B" : netProfitPct >= 5 ? "#B8862B" : "#D9645C";
   const expensePct = parseFloat(pct(totalExpenses + totalFixed, netRevenue));
-  const expenseColor = expensePct <= (settings.expenseGreenMax ?? 20) ? "#22c55e" : expensePct <= (settings.expenseYellowMax ?? 28) ? "#f59e0b" : "#ef4444";
+  const expenseColor = expensePct <= (settings.expenseGreenMax ?? 20) ? "#2E9E6B" : expensePct <= (settings.expenseYellowMax ?? 28) ? "#B8862B" : "#D9645C";
 
-  const lcColor = laborCostPct <= settings.laborGreenMax ? "#22c55e" : laborCostPct <= settings.laborYellowMax ? "#f59e0b" : "#ef4444";
-  const pcColor = primeCostPct <= 55 ? "#22c55e" : primeCostPct <= 65 ? "#f59e0b" : "#ef4444";
+  const lcColor = laborCostPct <= settings.laborGreenMax ? "#2E9E6B" : laborCostPct <= settings.laborYellowMax ? "#B8862B" : "#D9645C";
+  const pcColor = primeCostPct <= 55 ? "#2E9E6B" : primeCostPct <= 65 ? "#B8862B" : "#D9645C";
 
-  const alerts = [];
-  invoices.forEach((inv) => {
-    (inv.items || []).forEach((item) => {
-      const prod = products.find((p) => p.id === item.productId);
-      if (prod && prod.basePrice > 0) {
-        const diff = ((parseFloat(item.price) - parseFloat(prod.basePrice)) / parseFloat(prod.basePrice)) * 100;
-        if (diff > 5) alerts.push({ inv, item, prod, diff });
-      }
-    });
-  });
+  const alerts = getPriceAlerts(invoices, products, settings);
 
   const supplierStats = suppliers.map((sup) => {
     const supInvoices = monthlyInvoices.filter((i) => i.supplierId === sup.id);
@@ -436,7 +719,7 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
     return { ...sup, cost, pct: parseFloat(pct(cost, totalSalesNetVAT)), fromDelivery: !hasInvoice && deliveryCostSup > 0 };
   }).filter((s) => s.cost > 0);
 
-  const fcColor = foodCostPct <= settings.greenMax ? "#22c55e" : foodCostPct <= settings.yellowMax ? "#f59e0b" : "#ef4444";
+  const fcColor = foodCostPct <= settings.greenMax ? "#2E9E6B" : foodCostPct <= settings.yellowMax ? "#B8862B" : "#D9645C";
 
   // Labor per employee this month
   const franchiseEmployees = employees.filter(e => e.type === "franchise");
@@ -509,7 +792,7 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "claude-sonnet-4-5",
+          model: "claude-sonnet-5-5",
           max_tokens: 1000,
           system: systemPrompt,
           messages: history.map(m => ({ role: m.role, content: m.content }))
@@ -531,125 +814,97 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
 
-      {/* Month selector */}
-      <div style={{ display: "flex", alignItems: "center", gap: 12, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "10px 16px", boxShadow: "0 1px 4px rgba(0,0,0,0.06)", flexWrap: "wrap" }}>
-        <span style={{ fontWeight: 700, color: "#1e293b", fontSize: 14 }}>📅 חודש:</span>
-        <input type="month" value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)} style={{ ...inputStyle, width: "auto" }} />
-        {selectedMonth !== currentMonthKey && (
-          <button onClick={() => setSelectedMonth(currentMonthKey)} style={{ background: "#cc0000", color: "#fff", border: "none", borderRadius: 7, padding: "6px 14px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← חודש נוכחי</button>
-        )}
-        {selectedMonth !== currentMonthKey && (
-          <span style={{ fontSize: 12, color: "#f59e0b", fontWeight: 600 }}>⚠️ מציג נתוני {selectedMonth}</span>
-        )}
-        {/* Last updated */}
-        <div style={{ marginRight: "auto", display: "flex", gap: 12, fontSize: 11, color: "#94a3b8" }}>
-          {lastUpdated.sales && (
-            <span>💰 מכירות עודכנו: <strong style={{ color: "#64748b" }}>{new Date(lastUpdated.sales).toLocaleDateString('he-IL')} {new Date(lastUpdated.sales).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</strong></span>
-          )}
-          {lastUpdated.hours && (
-            <span>⏱️ שעות עודכנו: <strong style={{ color: "#64748b" }}>{new Date(lastUpdated.hours).toLocaleDateString('he-IL')} {new Date(lastUpdated.hours).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</strong></span>
-          )}
-        </div>
-      </div>
+      {/* השלט הראשי: רווח נקי וקו הכסף של החודש */}
+      {(() => {
+        const [y, m] = selectedMonth.split("-").map(Number);
+        const monthLabel = new Date(y, m - 1, 1).toLocaleDateString("he-IL", { month: "long", year: "numeric" });
+        const stamp = (iso) => `${new Date(iso).toLocaleDateString("he-IL", { day: "numeric", month: "numeric" })} ${new Date(iso).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" })}`;
+        const stops = [
+          { name: "מכירות", amount: totalSales, note: "כולל מע״מ" },
+          { name: "מע״מ ועמלות", amount: -(totalSales - netRevenue), note: `נשאר ₪${nis(netRevenue)}` },
+          { name: "מזון", amount: -totalCost, note: `${foodCostPct}%` },
+          { name: "עבודה", amount: -totalLaborCost, note: `${laborCostPct}%` },
+          { name: "תפעול וקבועות", amount: -(totalExpenses + totalFixed), note: `${expensePct}%` },
+          { name: "רווח נקי", amount: netProfit, note: `${netProfitPct}%`, end: true },
+        ];
+        return (
+          <section className="nyh-sign">
+            <div className="nyh-sign-head">
+              <div>
+                <div className="nyh-sign-label">{totalSales > 0 ? `סך המכירות, ${monthLabel}` : monthLabel}</div>
+                {totalSales > 0 ? (
+                  <>
+                    <div className="nyh-sign-big"><small>₪</small>{nis(totalSales)}</div>
+                    <div className="nyh-sign-sub">{monthlySales.length} ימי מכירה, ממוצע ₪{nis(totalSales / monthlySales.length)} ליום</div>
+                  </>
+                ) : (
+                  <>
+                    <div className="nyh-sign-empty">עוד אין מכירות לחודש הזה</div>
+                    <div className="nyh-sign-sub">המכירות מתעדכנות אוטומטית פעמיים ביום, והתמונה מתמלאת כאן.</div>
+                  </>
+                )}
+              </div>
+              <div className="nyh-sign-tools">
+                {selectedMonth !== currentMonthKey && (
+                  <button className="nyh-ghost" onClick={() => setSelectedMonth(currentMonthKey)}>חזרה לחודש הנוכחי</button>
+                )}
+                <MonthPicker value={selectedMonth} onChange={setSelectedMonth} />
+              </div>
+            </div>
 
-      {/* Prime Cost banner */}
+            {totalSales > 0 && (
+              <div className="nyh-route" style={{ "--line": BRANCH_COLOR.main }}>
+                {stops.map((s) => (
+                  <div key={s.name} className={"nyh-stop" + (s.end ? " is-end" : "")}>
+                    <div className="nyh-stop-name">{s.name}</div>
+                    <div className="nyh-stop-dot" style={s.end ? { background: netProfit >= 0 ? T.green : T.faint } : undefined} />
+                    <div className="nyh-stop-amount" style={s.end && netProfit >= 0 ? { color: "#1F7550" } : undefined}>{s.amount < 0 ? "−" : ""}₪{nis(Math.abs(s.amount))}</div>
+                    <div className="nyh-stop-note">{s.note}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {(lastUpdated.sales || lastUpdated.hours) && (
+              <div className="nyh-sign-foot">
+                {lastUpdated.sales && <span>מכירות עודכנו {stamp(lastUpdated.sales)}</span>}
+                {lastUpdated.hours && <span>שעות עודכנו {stamp(lastUpdated.hours)}</span>}
+              </div>
+            )}
+          </section>
+        );
+      })()}
+
+      {/* שלושת המדדים מול היעדים */}
       {totalSales > 0 && (
-        <div style={{ background: `linear-gradient(135deg, #fff8f8, #f8fafc)`, border: `2px solid ${pcColor}`, borderRadius: 12, padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-          <div>
-            <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>PRIME COST — פוד + לייבור</div>
-            <div style={{ fontSize: 36, fontWeight: 900, color: pcColor }}>{primeCostPct}%</div>
-            <div style={{ fontSize: 12, color: pcColor, marginTop: 2 }}>
-              {primeCostPct <= 55 ? "✓ מצוין" : primeCostPct <= 65 ? "⚠ גבולי" : "✗ גבוה — נדרשת פעולה"}
-              {" | "}יעד: מתחת ל-55%
-            </div>
-            {deliveryCostNoInvoice > 0 && (
-              <div style={{ fontSize: 11, color: "#f59e0b", marginTop: 4 }}>
-                ⚠ כולל ₪{fmt(deliveryCostNoInvoice)} מתעודות משלוח ללא חשבונית
-              </div>
-            )}
-            {deliveryCovered > 0 && (
-              <div style={{ fontSize: 11, color: "#22c55e", marginTop: 2 }}>
-                ✓ ₪{fmt(deliveryCovered)} מתעודות — מכוסות ע"י חשבוניות (לא נספרות פעמיים)
-              </div>
-            )}
-          </div>
-          <div style={{ display: "flex", gap: 24 }}>
-            <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 2 }}>פוד קוסט</div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: fcColor }}>{foodCostPct}%</div>
-            </div>
-            <div style={{ color: "#cbd5e1", fontSize: 24, alignSelf: "center" }}>+</div>
-            <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 2 }}>לייבור קוסט</div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: lcColor }}>{laborCostPct}%</div>
-            </div>
-          </div>
+        <div className="nyh-gauges">
+          <Gauge label="פוד קוסט" value={foodCostPct} green={settings.greenMax} yellow={settings.yellowMax}>
+            {deliveryCostNoInvoice > 0 && <div className="nyh-gauge-note" style={{ color: "#8A6410" }}>כולל ₪{nis(deliveryCostNoInvoice)} מתעודות משלוח שעוד אין להן חשבונית</div>}
+            {deliveryCovered > 0 && <div className="nyh-gauge-note" style={{ color: T.mute }}>₪{nis(deliveryCovered)} מתעודות כבר מכוסים בחשבוניות ולא נספרים פעמיים</div>}
+          </Gauge>
+          <Gauge label="לייבור קוסט" value={laborCostPct} green={settings.laborGreenMax} yellow={settings.laborYellowMax} />
+          <Gauge label="פריים קוסט, מזון ועבודה יחד" value={primeCostPct} green={55} yellow={65} />
         </div>
       )}
 
-      {/* Net Profit banner */}
-      {totalSales > 0 && totalExpenses > 0 && (
-        <div style={{ background: "linear-gradient(135deg, #f0fdf4, #dcfce7)", border: `2px solid ${netColor}`, borderRadius: 12, padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-          <div>
-            <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>רווח נקי — אחרי כל ההוצאות</div>
-            <div style={{ fontSize: 36, fontWeight: 900, color: netColor }}>₪{fmt(netProfit)}</div>
-            <div style={{ fontSize: 12, color: netColor, marginTop: 2 }}>
-              {netProfitPct >= 15 ? "✓ מצוין" : netProfitPct >= 5 ? "⚠ גבולי" : "✗ הפסד"}
-              {" | "}{netProfitPct}% מהמכירות
-            </div>
-          </div>
-          <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-            <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 2 }}>מכירות</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: "#1e293b" }}>₪{fmt(totalSales)}</div>
-            </div>
-            <div style={{ color: "#cbd5e1", fontSize: 20, alignSelf: "center" }}>−</div>
-            <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 2 }}>פוד קוסט</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: "#1e293b" }}>₪{fmt(totalCost)}</div>
-            </div>
-            <div style={{ color: "#cbd5e1", fontSize: 20, alignSelf: "center" }}>−</div>
-            <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 2 }}>עבודה</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: "#fb923c" }}>₪{fmt(totalLaborCost)}</div>
-            </div>
-            <div style={{ color: "#cbd5e1", fontSize: 20, alignSelf: "center" }}>−</div>
-            <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 2 }}>תפעול</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: expenseColor }}>₪{fmt(totalExpenses)}</div>
-              <div style={{ fontSize: 11, color: expenseColor }}>{expensePct}%</div>
-            </div>
-            <div style={{ color: "#cbd5e1", fontSize: 20, alignSelf: "center" }}>=</div>
-            <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 2 }}>רווח</div>
-              <div style={{ fontSize: 18, fontWeight: 900, color: netColor }}>₪{fmt(netProfit)}</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* KPIs */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
-        <KpiCard label="מכירות החודש" value={`₪${fmt(totalSales)}`} accent="#0284c7" sub={`קופה ₪${fmt(totalKupa)} | וולט ₪${fmt(totalWolt)}`} />
-        <KpiCard label="עלות ספקים" value={`₪${fmt(totalCost)}`} accent="#64748b" sub={`${monthlyInvoices.length} חשבוניות${deliveryCostNoInvoice > 0 ? ` + ₪${fmt(deliveryCostNoInvoice)} תעודות` : ""}`} />
-        <KpiCard label="פוד קוסט" value={<StatusBadge value={foodCostPct} settings={settings} />} accent="#f472b6" raw />
-        <KpiCard label="עלות עבודה — עובדים" value={`₪${fmt(totalLaborCost - franchiseCost)}`} accent="#fb923c" sub={`${totalLaborHours.toFixed(1)} שעות + 12.5%`} />
-        {franchiseCost > 0 && <KpiCard label="שכר זכיין" value={`₪${fmt(franchiseCost)}`} accent="#16a34a" sub={isCurrentMonth ? `יחסי ל-${new Date().getDate()} ימים` : "חודש מלא"} />}
-        <KpiCard label="לייבור קוסט" value={<StatusBadge value={laborCostPct} settings={lcSettings} />} accent="#fb923c" raw />
-        <KpiCard label="רווח נקי" value={`${netProfit >= 0 ? "" : "-"}₪${fmt(Math.abs(netProfit))}`} accent={netColor} sub={`${netProfit >= 0 ? "+" : ""}${netProfitPct}% מהכנסה נטו`} />
-        <KpiCard label="התראות מחיר" value={alerts.length} accent={alerts.length > 0 ? "#f59e0b" : "#22c55e"} sub={alerts.length > 0 ? "דרוש טיפול" : "הכל תקין"} />
+      <div className="nyh-tiles">
+        <KpiCard label="מכירות בקופה" value={`₪${nis(totalKupa)}`} accent={T.ink} sub={totalSales > 0 ? `${pct(totalKupa, totalSales)}% מהמכירות` : "אין נתונים"} />
+        <KpiCard label="מכירות ב-Wolt" value={`₪${nis(totalWolt)}`} accent={T.blue} sub={totalSales > 0 ? `${pct(totalWolt, totalSales)}% מהמכירות` : "אין נתונים"} />
+        <KpiCard label="קניות מספקים" value={`₪${nis(totalCost)}`} accent={fcColor} sub={`${monthlyInvoices.length} חשבוניות${deliveryCostNoInvoice > 0 ? " ועוד תעודות משלוח" : ""}`} />
+        <KpiCard label="שכר עובדים" value={`₪${nis(totalLaborCost - franchiseCost)}`} accent={lcColor} sub={`${totalLaborHours.toFixed(1)} שעות, כולל 12.5% מעסיק`} />
+        {franchiseCost > 0 && <KpiCard label="שכר זכיין" value={`₪${nis(franchiseCost)}`} accent={T.green} sub={isCurrentMonth ? `יחסי ל-${new Date().getDate()} ימים` : "חודש מלא"} />}
       </div>
 
       {/* משימות פתוחות */}
       {tasks.filter(t => !t.done).length > 0 && (
-        <div style={{ borderRadius: 14, overflow: "hidden", boxShadow: "0 4px 16px rgba(0,0,0,0.1)", border: "2px solid #e2e8f0" }}>
+        <div style={{ borderRadius: 14, overflow: "hidden", boxShadow: "0 4px 16px rgba(0,0,0,0.1)", border: "2px solid #E3E9E5" }}>
           {/* Header */}
-          <div style={{ background: "linear-gradient(135deg, #1e293b, #334155)", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ background: "#23805A", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <span style={{ fontSize: 22 }}>✅</span>
               <span style={{ fontWeight: 800, color: "#fff", fontSize: 16 }}>משימות פתוחות</span>
             </div>
-            <span style={{ background: "#cc0000", color: "#fff", borderRadius: 20, padding: "3px 12px", fontWeight: 800, fontSize: 14 }}>
+            <span style={{ background: "#175C3F", color: "#fff", borderRadius: 20, padding: "3px 12px", fontWeight: 800, fontSize: 14 }}>
               {tasks.filter(t => !t.done).length}
             </span>
           </div>
@@ -663,14 +918,14 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
                 <div key={owner}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
                     <span style={{ background: color, color: "#fff", borderRadius: 20, padding: "2px 12px", fontWeight: 800, fontSize: 12 }}>{owner}</span>
-                    <span style={{ fontSize: 11, color: "#94a3b8" }}>{ownerTasks.length} משימות</span>
+                    <span style={{ fontSize: 11, color: "#93A09A" }}>{ownerTasks.length} משימות</span>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                     {ownerTasks.map(t => (
                       <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", borderRadius: 10, background: `${color}0d`, border: `1.5px solid ${color}33` }}>
                         <span style={{ width: 10, height: 10, borderRadius: "50%", background: color, flexShrink: 0 }} />
-                        <span style={{ flex: 1, fontSize: 14, color: "#1e293b", fontWeight: 600 }}>{t.title}</span>
-                        {t.note && <span style={{ fontSize: 12, color: "#64748b", background: "#f1f5f9", borderRadius: 6, padding: "2px 8px" }}>{t.note}</span>}
+                        <span style={{ flex: 1, fontSize: 14, color: "#1F2A26", fontWeight: 600 }}>{t.title}</span>
+                        {t.note && <span style={{ fontSize: 12, color: "#5F6B66", background: "#F1F6F3", borderRadius: 6, padding: "2px 8px" }}>{t.note}</span>}
                       </div>
                     ))}
                   </div>
@@ -682,60 +937,31 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
       )}
 
 
-      {/* Food cost bar */}
-      <Card title="פוד קוסט חודשי">
-        <div style={{ marginBottom: 8, color: "#64748b", fontSize: 13 }}>
-          יעד: עד {settings.greenMax}% | גבולי: {settings.greenMax}%–{settings.yellowMax}% | גבוה: מעל {settings.yellowMax}%
-        </div>
-        <div style={{ background: "#f1f5f9", borderRadius: 8, height: 28, overflow: "hidden" }}>
-          <div style={{ width: `${Math.min(foodCostPct, 100)}%`, height: "100%", background: fcColor, borderRadius: 8, transition: "width 0.6s ease", display: "flex", alignItems: "center", paddingRight: 10, fontSize: 13, fontWeight: 700, color: "#fff" }}>
-            {foodCostPct > 5 ? `${foodCostPct}%` : ""}
-          </div>
-        </div>
-        <div style={{ marginTop: 6, display: "flex", gap: 16, fontSize: 12 }}>
-          <span>🟢 תקין עד {settings.greenMax}%</span>
-          <span>🟡 גבולי עד {settings.yellowMax}%</span>
-          <span>🔴 גבוה מעל {settings.yellowMax}%</span>
-        </div>
-      </Card>
 
       {/* Labor cost bar */}
       {totalLaborCost > 0 && (
-        <Card title="לייבור קוסט חודשי">
-          <div style={{ marginBottom: 8, color: "#64748b", fontSize: 13 }}>
-            יעד: עד {settings.laborGreenMax}% | גבולי: {settings.laborGreenMax}%–{settings.laborYellowMax}% | גבוה: מעל {settings.laborYellowMax}%
-          </div>
-          <div style={{ background: "#f1f5f9", borderRadius: 8, height: 28, overflow: "hidden" }}>
-            <div style={{ width: `${Math.min(laborCostPct, 100)}%`, height: "100%", background: lcColor, borderRadius: 8, transition: "width 0.6s ease", display: "flex", alignItems: "center", paddingRight: 10, fontSize: 13, fontWeight: 700, color: "#fff" }}>
-              {laborCostPct > 5 ? `${laborCostPct}%` : ""}
-            </div>
-          </div>
-          <div style={{ marginTop: 6, display: "flex", gap: 16, fontSize: 12 }}>
-            <span>🟢 תקין עד {settings.laborGreenMax}%</span>
-            <span>🟡 גבולי עד {settings.laborYellowMax}%</span>
-            <span>🔴 גבוה מעל {settings.laborYellowMax}%</span>
-          </div>
+        <Card title="עלות עבודה לפי עובד">
           {empStats.length > 0 && (
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginTop: 14 }}>
-              <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #cbd5e1" }}><Th>עובד</Th><Th>שעות</Th><Th>תעריף</Th><Th>עלות</Th><Th>% ממכירות</Th></tr></thead>
+              <thead><tr style={{ color: "#5F6B66", borderBottom: "1px solid #CCD6D0" }}><Th>עובד</Th><Th>שעות</Th><Th>תעריף</Th><Th>עלות</Th><Th>% ממכירות</Th></tr></thead>
               <tbody>
                 {empStats.map((e) => (
-                  <tr key={e.id} style={{ borderBottom: "1px solid #e2e8f0", background: e.isFranchise ? "#f0fdf4" : "transparent" }}>
+                  <tr key={e.id} style={{ borderBottom: "1px solid #E3E9E5", background: e.isFranchise ? "#E7F4EC" : "transparent" }}>
                     <Td>
                       {e.name}
-                      {e.isFranchise && <span style={{ fontSize: 10, color: "#16a34a", marginRight: 6, background: "#dcfce7", borderRadius: 4, padding: "1px 5px" }}>זכיין</span>}
+                      {e.isFranchise && <span style={{ fontSize: 10, color: "#2E9E6B", marginRight: 6, background: "#D9EEE1", borderRadius: 4, padding: "1px 5px" }}>זכיין</span>}
                     </Td>
-                    <Td style={{ color: "#64748b" }}>{e.isFranchise ? "—" : e.hrs.toFixed(1)}</Td>
-                    <Td style={{ color: "#64748b" }}>{e.isFranchise ? "חודשי" : `₪${fmt(e.hourlyRate)}/שעה`}</Td>
-                    <Td style={{ color: e.isFranchise ? "#16a34a" : "#fb923c" }}>₪{fmt(e.cost)}</Td>
+                    <Td style={{ color: "#5F6B66" }}>{e.isFranchise ? "—" : e.hrs.toFixed(1)}</Td>
+                    <Td style={{ color: "#5F6B66" }}>{e.isFranchise ? "חודשי" : `₪${fmt(e.hourlyRate)}/שעה`}</Td>
+                    <Td style={{ color: e.isFranchise ? "#2E9E6B" : "#E08A4F" }}>₪{fmt(e.cost)}</Td>
                     <Td>{pct(e.cost, totalSalesNetVAT)}%</Td>
                   </tr>
                 ))}
-                <tr style={{ borderTop: "2px solid #cbd5e1", fontWeight: 700 }}>
-                  <Td style={{ color: "#64748b" }}>סה״כ</Td>
+                <tr style={{ borderTop: "2px solid #CCD6D0", fontWeight: 700 }}>
+                  <Td style={{ color: "#5F6B66" }}>סה״כ</Td>
                   <Td>{totalLaborHours.toFixed(1)}</Td>
                   <Td></Td>
-                  <Td style={{ color: "#fb923c" }}>₪{fmt(totalLaborCost)}</Td>
+                  <Td style={{ color: "#E08A4F" }}>₪{fmt(totalLaborCost)}</Td>
                   <Td><StatusBadge value={laborCostPct} settings={lcSettings} /></Td>
                 </tr>
               </tbody>
@@ -747,20 +973,20 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
       {supplierStats.length > 0 && (
         <Card title="פוד קוסט לפי ספק — חודש נוכחי">
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-            <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #cbd5e1" }}><Th>ספק</Th><Th>עלות</Th><Th>% מהמכירות</Th><Th>סטטוס</Th></tr></thead>
+            <thead><tr style={{ color: "#5F6B66", borderBottom: "1px solid #CCD6D0" }}><Th>ספק</Th><Th>עלות</Th><Th>% מהמכירות</Th><Th>סטטוס</Th></tr></thead>
             <tbody>
               {supplierStats.map((s) => (
-                <tr key={s.id} style={{ borderBottom: "1px solid #e2e8f0" }}>
+                <tr key={s.id} style={{ borderBottom: "1px solid #E3E9E5" }}>
                   <Td>
                     {s.name}
-                    {s.fromDelivery && <span style={{ fontSize: 10, color: "#f59e0b", marginRight: 6, background: "#fffbeb", border: "1px solid #f59e0b", borderRadius: 4, padding: "1px 5px" }}>תעודה</span>}
+                    {s.fromDelivery && <span style={{ fontSize: 10, color: "#B8862B", marginRight: 6, background: "#FCF4D9", border: "1px solid #B8862B", borderRadius: 4, padding: "1px 5px" }}>תעודה</span>}
                   </Td>
                   <Td>₪{fmt(s.cost)}</Td><Td>{s.pct}%</Td>
                   <Td><StatusBadge value={s.pct} settings={settings} /></Td>
                 </tr>
               ))}
-              <tr style={{ borderBottom: "1px solid #e2e8f0", fontWeight: 700 }}>
-                <Td style={{ color: "#64748b" }}>סה״כ</Td><Td>₪{fmt(totalCost)}</Td><Td>{foodCostPct}%</Td>
+              <tr style={{ borderBottom: "1px solid #E3E9E5", fontWeight: 700 }}>
+                <Td style={{ color: "#5F6B66" }}>סה״כ</Td><Td>₪{fmt(totalCost)}</Td><Td>{foodCostPct}%</Td>
                 <Td><StatusBadge value={foodCostPct} settings={settings} /></Td>
               </tr>
             </tbody>
@@ -768,30 +994,8 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
         </Card>
       )}
 
-      {alerts.length > 0 && (
-        <Card title={`⚠️ התראות חריגת מחיר — דרוש זיכוי (${alerts.length})`}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-            <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #cbd5e1" }}><Th>תאריך</Th><Th>ספק</Th><Th>פריט</Th><Th>מחיר בסיס</Th><Th>מחיר בחשבונית</Th><Th>חריגה</Th></tr></thead>
-            <tbody>
-              {alerts.map((a, i) => {
-                const sup = suppliers.find((s) => s.id === a.inv.supplierId);
-                return (
-                  <tr key={i} style={{ borderBottom: "1px solid #e2e8f0", background: "#fff5f5" }}>
-                    <Td>{a.inv.date}</Td><Td>{sup?.name || "—"}</Td>
-                    <Td><strong>{a.prod.name}</strong></Td>
-                    <Td>₪{fmt(a.prod.basePrice)}</Td>
-                    <Td style={{ color: "#f87171" }}>₪{fmt(a.item.price)}</Td>
-                    <Td style={{ color: "#ef4444", fontWeight: 700 }}>+{a.diff.toFixed(1)}% 🔴 דרוש זיכוי</Td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </Card>
-      )}
-
       {totalSales === 0 && supplierStats.length === 0 && (
-        <div style={{ textAlign: "center", color: "#64748b", padding: 40 }}>
+        <div style={{ textAlign: "center", color: "#5F6B66", padding: 40 }}>
           <div style={{ fontSize: 48, marginBottom: 12 }}>🌭</div>
           <div style={{ fontSize: 16 }}>התחל בהכנסת ספקים, מחירי בסיס, מכירות וחשבוניות</div>
         </div>
@@ -816,29 +1020,29 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
         return (
           <Card title="💵 מזומן — בקרת הפקדות החודש">
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
-              <div style={{ background: "#f8fafc", borderRadius: 8, padding: "10px 14px", border: "1px solid #e2e8f0" }}>
-                <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>סה"כ הוצא מהקופה</div>
-                <div style={{ fontSize: 18, fontWeight: 800, color: "#cc0000" }}>₪{fmt(totalWithdrawn)}</div>
+              <div style={{ background: "#F8FAF9", borderRadius: 8, padding: "10px 14px", border: "1px solid #E3E9E5" }}>
+                <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>סה"כ הוצא מהקופה</div>
+                <div style={{ fontSize: 18, fontWeight: 800, color: "#2E9E6B" }}>₪{fmt(totalWithdrawn)}</div>
               </div>
               {totalSalaries > 0 && (
-                <div style={{ background: "#faf5ff", borderRadius: 8, padding: "10px 14px", border: "1px solid #7c3aed" }}>
-                  <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>משכורות ששולמו</div>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: "#7c3aed" }}>₪{fmt(totalSalaries)}</div>
+                <div style={{ background: "#F5EFF9", borderRadius: 8, padding: "10px 14px", border: "1px solid #9A6FB8" }}>
+                  <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>משכורות ששולמו</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: "#9A6FB8" }}>₪{fmt(totalSalaries)}</div>
                 </div>
               )}
-              <div style={{ background: "#f0fdf4", borderRadius: 8, padding: "10px 14px", border: "1px solid #22c55e" }}>
-                <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>הופקד בבנק</div>
-                <div style={{ fontSize: 18, fontWeight: 800, color: "#22c55e" }}>₪{fmt(totalDeposited)}</div>
+              <div style={{ background: "#E7F4EC", borderRadius: 8, padding: "10px 14px", border: "1px solid #2E9E6B" }}>
+                <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>הופקד בבנק</div>
+                <div style={{ fontSize: 18, fontWeight: 800, color: "#2E9E6B" }}>₪{fmt(totalDeposited)}</div>
               </div>
-              <div style={{ background: cumulativePending > 0 ? "#fffbeb" : "#f0fdf4", borderRadius: 8, padding: "10px 14px", border: `1px solid ${cumulativePending > 0 ? "#f59e0b" : "#22c55e"}` }}>
-                <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>ממתין להפקדה (צבר)</div>
-                <div style={{ fontSize: 18, fontWeight: 800, color: cumulativePending > 0 ? "#f59e0b" : "#22c55e" }}>₪{fmt(cumulativePending)}</div>
-                <div style={{ fontSize: 10, color: "#94a3b8", marginTop: 2 }}>כולל חודשים קודמים</div>
+              <div style={{ background: cumulativePending > 0 ? "#FCF4D9" : "#E7F4EC", borderRadius: 8, padding: "10px 14px", border: `1px solid ${cumulativePending > 0 ? "#B8862B" : "#2E9E6B"}` }}>
+                <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>ממתין להפקדה (צבר)</div>
+                <div style={{ fontSize: 18, fontWeight: 800, color: cumulativePending > 0 ? "#B8862B" : "#2E9E6B" }}>₪{fmt(cumulativePending)}</div>
+                <div style={{ fontSize: 10, color: "#93A09A", marginTop: 2 }}>כולל חודשים קודמים</div>
               </div>
-              <div style={{ background: Math.abs(gap) < 5 ? "#f0fdf4" : gap < 0 ? "#fff5f5" : "#fffbeb", borderRadius: 8, padding: "10px 14px", border: `1px solid ${Math.abs(gap) < 5 ? "#22c55e" : gap < 0 ? "#ef4444" : "#f59e0b"}` }}>
-                <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>הפרש: הופקד vs. נטו לבנק</div>
-                <div style={{ fontSize: 18, fontWeight: 800, color: Math.abs(gap) < 5 ? "#22c55e" : gap < 0 ? "#ef4444" : "#f59e0b" }}>{gap >= 0 ? "+" : ""}₪{fmt(gap)}</div>
-                <div style={{ fontSize: 10, color: "#64748b", marginTop: 2 }}>{Math.abs(gap) < 5 ? "✓ תקין" : gap < 0 ? "⚠ חסר בבנק" : "⚠ עודף"}</div>
+              <div style={{ background: Math.abs(gap) < 5 ? "#E7F4EC" : gap < 0 ? "#FBECEA" : "#FCF4D9", borderRadius: 8, padding: "10px 14px", border: `1px solid ${Math.abs(gap) < 5 ? "#2E9E6B" : gap < 0 ? "#D9645C" : "#B8862B"}` }}>
+                <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>הפרש: הופקד vs. נטו לבנק</div>
+                <div style={{ fontSize: 18, fontWeight: 800, color: Math.abs(gap) < 5 ? "#2E9E6B" : gap < 0 ? "#D9645C" : "#B8862B" }}>{gap >= 0 ? "+" : ""}₪{fmt(gap)}</div>
+                <div style={{ fontSize: 10, color: "#5F6B66", marginTop: 2 }}>{Math.abs(gap) < 5 ? "✓ תקין" : gap < 0 ? "⚠ חסר בבנק" : "⚠ עודף"}</div>
               </div>
             </div>
           </Card>
@@ -846,13 +1050,13 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
       })()}
 
       {/* AI Agent */}
-      <div style={{ border: "2px solid #cc0000", borderRadius: 14, overflow: "hidden", background: "#fff" }}>
-        <div onClick={() => setShowAI(p => !p)} style={{ padding: "14px 20px", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", background: "linear-gradient(135deg, #cc0000, #8b0000)" }}>
+      <div style={{ border: "1px solid #E3E9E5", borderRadius: 12, overflow: "hidden", background: "#fff" }}>
+        <div onClick={() => setShowAI(p => !p)} style={{ padding: "14px 20px", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", background: "#23805A" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <span style={{ fontSize: 24 }}>🤖</span>
             <div>
-              <div style={{ fontWeight: 800, color: "#1e293b", fontSize: 15 }}>סוכן AI — יועץ עסקי</div>
-              <div style={{ fontSize: 11, color: "#64748b" }}>מנתח את הנתונים שלך בזמן אמת | מתמחה במסעדות מזון מהיר</div>
+              <div style={{ fontWeight: 800, color: "#ffffff", fontSize: 15 }}>סוכן AI — יועץ עסקי</div>
+              <div style={{ fontSize: 11, color: "#D9EEE1" }}>מנתח את הנתונים שלך בזמן אמת | מתמחה במסעדות מזון מהיר</div>
             </div>
           </div>
           <span style={{ color: "#ffffff", fontSize: 18 }}>{showAI ? "▲" : "▼ לחץ לפתיחה"}</span>
@@ -870,7 +1074,7 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
                 "מה ימי המכירה החזקים/חלשים?",
                 "תן לי 3 המלצות לשיפור הרווחיות",
               ].map(q => (
-                <button key={q} onClick={() => { setAiInput(q); }} style={{ background: "#fff1f1", border: "1px solid #cc0000", color: "#1e293b", borderRadius: 20, padding: "5px 12px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+                <button key={q} onClick={() => { setAiInput(q); }} style={{ background: "#E7F4EC", border: "1px solid #2E9E6B", color: "#1F2A26", borderRadius: 20, padding: "5px 12px", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
                   {q}
                 </button>
               ))}
@@ -883,21 +1087,21 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
                   <div key={i} style={{ display: "flex", justifyContent: m.role === "user" ? "flex-end" : "flex-start" }}>
                     <div style={{
                       maxWidth: "90%", padding: "10px 14px", borderRadius: m.role === "user" ? "14px 14px 4px 14px" : "14px 14px 14px 4px",
-                      background: m.role === "user" ? "#cc0000" : "#f8fafc",
-                      color: m.role === "user" ? "#fff" : "#1e293b", fontSize: 13, lineHeight: 1.7,
-                      border: m.role === "assistant" ? "1px solid #e2e8f0" : "none",
+                      background: m.role === "user" ? "#2E9E6B" : "#F8FAF9",
+                      color: m.role === "user" ? "#fff" : "#1F2A26", fontSize: 13, lineHeight: 1.7,
+                      border: m.role === "assistant" ? "1px solid #E3E9E5" : "none",
                     }}>
-                      {m.role === "assistant" && <div style={{ fontSize: 11, color: "#cc0000", marginBottom: 6, fontWeight: 700 }}>🤖 יועץ AI</div>}
+                      {m.role === "assistant" && <div style={{ fontSize: 11, color: "#2E9E6B", marginBottom: 6, fontWeight: 700 }}>🤖 יועץ AI</div>}
                       {m.role === "assistant"
                         ? <div dangerouslySetInnerHTML={{ __html: m.content
                             .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-                            .replace(/^### (.+)$/gm, '<div style="font-weight:800;font-size:14px;margin:10px 0 4px;color:#1e293b">$1</div>')
-                            .replace(/^## (.+)$/gm, '<div style="font-weight:800;font-size:15px;margin:12px 0 6px;color:#cc0000">$1</div>')
-                            .replace(/^# (.+)$/gm, '<div style="font-weight:900;font-size:16px;margin:12px 0 6px;color:#cc0000">$1</div>')
+                            .replace(/^### (.+)$/gm, '<div style="font-weight:800;font-size:14px;margin:10px 0 4px;color:#1F2A26">$1</div>')
+                            .replace(/^## (.+)$/gm, '<div style="font-weight:800;font-size:15px;margin:12px 0 6px;color:#2E9E6B">$1</div>')
+                            .replace(/^# (.+)$/gm, '<div style="font-weight:900;font-size:16px;margin:12px 0 6px;color:#2E9E6B">$1</div>')
                             .replace(/^- (.+)$/gm, '<div style="margin:3px 0;padding-right:12px">• $1</div>')
-                            .replace(/^✅ (.+)$/gm, '<div style="color:#16a34a;margin:3px 0">✅ $1</div>')
-                            .replace(/^⚠️ (.+)$/gm, '<div style="color:#d97706;margin:3px 0">⚠️ $1</div>')
-                            .replace(/^❌ (.+)$/gm, '<div style="color:#dc2626;margin:3px 0">❌ $1</div>')
+                            .replace(/^✅ (.+)$/gm, '<div style="color:#2E9E6B;margin:3px 0">✅ $1</div>')
+                            .replace(/^⚠️ (.+)$/gm, '<div style="color:#A87721;margin:3px 0">⚠️ $1</div>')
+                            .replace(/^❌ (.+)$/gm, '<div style="color:#C9524A;margin:3px 0">❌ $1</div>')
                             .replace(/\n/g, '<br/>')
                         }} />
                         : m.content
@@ -907,7 +1111,7 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
                 ))}
                 {aiLoading && (
                   <div style={{ display: "flex", justifyContent: "flex-start" }}>
-                    <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "14px 14px 14px 4px", padding: "10px 16px", color: "#cc0000", fontSize: 13 }}>
+                    <div style={{ background: "#F8FAF9", border: "1px solid #E3E9E5", borderRadius: "14px 14px 14px 4px", padding: "10px 16px", color: "#2E9E6B", fontSize: 13 }}>
                       ⏳ מנתח את הנתונים...
                     </div>
                   </div>
@@ -924,10 +1128,10 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
                 placeholder="שאל אותי כל שאלה על העסק..."
                 style={{ ...inputStyle, flex: 1, fontSize: 13 }}
               />
-              <Btn onClick={sendAIMessage} style={{ background: aiLoading ? "#94a3b8" : "#cc0000", minWidth: 70 }} disabled={aiLoading}>
+              <Btn onClick={sendAIMessage} style={{ background: aiLoading ? "#93A09A" : "#2E9E6B", minWidth: 70 }} disabled={aiLoading}>
                 {aiLoading ? "⏳" : "שלח ➤"}
               </Btn>
-              {aiMessages.length > 0 && <Btn onClick={() => setAiMessages([])} style={{ background: "#f1f5f9", color: "#64748b", fontSize: 11 }}>נקה</Btn>}
+              {aiMessages.length > 0 && <Btn onClick={() => setAiMessages([])} style={{ background: "#F1F6F3", color: "#5F6B66", fontSize: 11 }}>נקה</Btn>}
             </div>
           </div>
         )}
@@ -936,18 +1140,7 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
   );
 }
 
-function Suppliers({ suppliers, setSuppliers, products, setProducts, inventoryCategories }) {
-  const DEFAULT_CATS = [
-    { id: "naknikiyot", label: "נקניקיות", emoji: "🌭" },
-    { id: "shtiya_cola", label: "שתייה — קוקה קולה", emoji: "🥤" },
-    { id: "shtiya_agm", label: 'שתייה — אג"מ', emoji: "🍺" },
-    { id: "chad_pami", label: "חד פעמי", emoji: "🥡" },
-    { id: "levamot_naknik", label: "לחמניות נקניקייה", emoji: "🍞" },
-    { id: "levamot_toast", label: "לחמניות טוסט", emoji: "🥖" },
-    { id: "ratabim", label: "רטבים", emoji: "🫙" },
-    { id: "other", label: "שונות", emoji: "📦" },
-  ];
-  const CATS = inventoryCategories?.length > 0 ? inventoryCategories : DEFAULT_CATS;
+function Suppliers({ suppliers, setSuppliers, products, setProducts }) {
   const [newSupName, setNewSupName] = useState("");
   const [selSup, setSelSup] = useState(null);
   const [newProd, setNewProd] = useState({ name: "", unit: "ק\"ג", basePrice: "" });
@@ -984,44 +1177,31 @@ function Suppliers({ suppliers, setSuppliers, products, setProducts, inventoryCa
           <Btn onClick={addSupplier}>+ הוסף ספק</Btn>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          {suppliers.length === 0 && <div style={{ color: "#64748b", fontSize: 13, padding: 8 }}>אין ספקים עדיין</div>}
+          {suppliers.length === 0 && <div style={{ color: "#5F6B66", fontSize: 13, padding: 8 }}>אין ספקים עדיין</div>}
           {suppliers.map((s) => (
-            <div key={s.id} style={{ borderRadius: 8, overflow: "hidden", border: `1px solid ${selSup === s.id ? "#cc0000" : "#e2e8f0"}`, marginBottom: 2 }}>
+            <div key={s.id} style={{ borderRadius: 8, overflow: "hidden", border: `1px solid ${selSup === s.id ? "#2E9E6B" : "#E3E9E5"}`, marginBottom: 2 }}>
               <div onClick={() => { setSelSup(s.id); setEditSupId(null); }} style={{
                 display: "flex", justifyContent: "space-between", alignItems: "center",
                 padding: "10px 12px", cursor: "pointer",
-                background: selSup === s.id ? "#fee2e2" : "#ffffff", transition: "all 0.15s"
+                background: selSup === s.id ? "#E7F4EC" : "#ffffff", transition: "all 0.15s"
               }}>
                 <div>
                   <div style={{ fontWeight: selSup === s.id ? 700 : 400 }}>{s.name}</div>
-                  {s.contact && <div style={{ fontSize: 11, color: "#64748b" }}>👤 {s.contact}</div>}
-                  {s.phone && <div style={{ fontSize: 11, color: "#64748b" }}>📞 <a href={`tel:${s.phone}`} onClick={e=>e.stopPropagation()} style={{ color: "#1e293b", textDecoration: "none" }}>{s.phone}</a></div>}
+                  {s.contact && <div style={{ fontSize: 11, color: "#5F6B66" }}>👤 {s.contact}</div>}
+                  {s.phone && <div style={{ fontSize: 11, color: "#5F6B66" }}>📞 <a href={`tel:${s.phone}`} onClick={e=>e.stopPropagation()} style={{ color: "#1F2A26", textDecoration: "none" }}>{s.phone}</a></div>}
                 </div>
                 <span style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12 }}>
-                  <span style={{ color: "#64748b" }}>{products.filter((p) => p.supplierId === s.id).length} פריטים</span>
-                  <button onClick={(e) => { e.stopPropagation(); setEditSupId(editSupId === s.id ? null : s.id); setEditSupVals({ name: s.name, contact: s.contact||"", phone: s.phone||"" }); }} style={{ background: "none", border: "none", color: "#64748b", cursor: "pointer", fontSize: 13 }}>✏️</button>
-                  <button onClick={(e) => { e.stopPropagation(); delSupplier(s.id); }} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 16 }}>×</button>
+                  <span style={{ color: "#5F6B66" }}>{products.filter((p) => p.supplierId === s.id).length} פריטים</span>
+                  <button onClick={(e) => { e.stopPropagation(); setEditSupId(editSupId === s.id ? null : s.id); setEditSupVals({ name: s.name, contact: s.contact||"", phone: s.phone||"" }); }} style={{ background: "none", border: "none", color: "#5F6B66", cursor: "pointer", fontSize: 13 }}>✏️</button>
+                  <button onClick={(e) => { e.stopPropagation(); delSupplier(s.id); }} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 16 }}>×</button>
                 </span>
               </div>
               {editSupId === s.id && (
-                <div style={{ background: "#ffffff", padding: "10px 12px", borderTop: "1px solid #e2e8f0", display: "flex", flexDirection: "column", gap: 6 }}>
+                <div style={{ background: "#ffffff", padding: "10px 12px", borderTop: "1px solid #E3E9E5", display: "flex", flexDirection: "column", gap: 6 }}>
                   <input value={editSupVals.name} onChange={e => setEditSupVals(p=>({...p, name: e.target.value}))} placeholder="שם ספק" style={{ ...inputStyle, fontSize: 12 }} />
                   <input value={editSupVals.contact} onChange={e => setEditSupVals(p=>({...p, contact: e.target.value}))} placeholder="👤 שם איש קשר" style={{ ...inputStyle, fontSize: 12 }} />
                   <input value={editSupVals.phone} onChange={e => setEditSupVals(p=>({...p, phone: e.target.value}))} placeholder="📞 טלפון" style={{ ...inputStyle, fontSize: 12 }} />
-                  <div>
-                    <div style={{ fontSize: 11, color: "#64748b", marginBottom: 3 }}>📦 קטגוריית מלאי</div>
-                    <select value={editSupVals.inventoryCategory || "other"} onChange={e => setEditSupVals(p=>({...p, inventoryCategory: e.target.value}))} style={{ ...inputStyle, fontSize: 12 }}>
-                      <option value="other">📦 שונות (ברירת מחדל)</option>
-                      <option value="naknikiyot">🌭 נקניקיות — הנדלס</option>
-                      <option value="shtiya_cola">🥤 שתייה — קוקה קולה</option>
-                      <option value="shtiya_agm">🍺 שתייה — אג"מ סחר</option>
-                      <option value="chad_pami">🥡 חד פעמי</option>
-                      <option value="levamot_naknik">🍞 לחמניות נקניקייה</option>
-                      <option value="levamot_toast">🥖 לחמניות טוסט</option>
-                      <option value="ratabim">🫙 רטבים — גורן</option>
-                    </select>
-                  </div>
-                  <Btn onClick={() => { setSuppliers(p => p.map(x => x.id===s.id ? {...x, ...editSupVals} : x)); setEditSupId(null); }} style={{ background: "#22c55e", fontSize: 12, padding: "5px 10px" }}>💾 שמור</Btn>
+                  <Btn onClick={() => { setSuppliers(p => p.map(x => x.id===s.id ? {...x, ...editSupVals} : x)); setEditSupId(null); }} style={{ background: "#2E9E6B", fontSize: 12, padding: "5px 10px" }}>💾 שמור</Btn>
                 </div>
               )}
             </div>
@@ -1047,10 +1227,10 @@ function Suppliers({ suppliers, setSuppliers, products, setProducts, inventoryCa
               ? <div style={{ color: "#aaa", fontSize: 13 }}>הוסף פריטים לספק זה</div>
               : (
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-                  <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #cbd5e1" }}><Th>פריט</Th><Th>יחידה</Th><Th>מחיר בסיס (₪)</Th><Th>יח׳ לאריזה</Th><Th>קטגוריה</Th><Th>🔴 מינימום</Th><Th>🟢 מקסימום</Th><Th></Th></tr></thead>
+                  <thead><tr style={{ color: "#5F6B66", borderBottom: "1px solid #CCD6D0" }}><Th>פריט</Th><Th>יחידה</Th><Th>מחיר בסיס (₪)</Th><Th>יח׳ לאריזה</Th><Th></Th></tr></thead>
                   <tbody>
                     {supProds.map((p) => (
-                      <tr key={p.id} style={{ borderBottom: "1px solid #e2e8f0", background: editProdId === p.id ? "#fff8f8" : "transparent" }}>
+                      <tr key={p.id} style={{ borderBottom: "1px solid #E3E9E5", background: editProdId === p.id ? "#F3FAF6" : "transparent" }}>
                         {editProdId === p.id ? (
                           <>
                             <Td><input value={editProdVals.name} onChange={e => setEditProdVals(v => ({ ...v, name: e.target.value }))} style={{ ...inputStyle, width: "100%" }} /></Td>
@@ -1061,44 +1241,29 @@ function Suppliers({ suppliers, setSuppliers, products, setProducts, inventoryCa
                             </Td>
                             <Td><input type="number" value={editProdVals.basePrice} onChange={e => setEditProdVals(v => ({ ...v, basePrice: e.target.value }))} style={{ ...inputStyle, width: 90 }} /></Td>
                             <Td>
-                              <input type="number" value={editProdVals.unitsPerPack || ""} onChange={e => setEditProdVals(v => ({ ...v, unitsPerPack: e.target.value }))} placeholder="1" style={{ ...inputStyle, width: 70, color: "#0284c7" }} />
-                              <div style={{ fontSize: 10, color: "#94a3b8", marginTop: 2 }}>יח׳ ב{editProdVals.unit || "אריזה"}</div>
+                              <input type="number" value={editProdVals.unitsPerPack || ""} onChange={e => setEditProdVals(v => ({ ...v, unitsPerPack: e.target.value }))} placeholder="1" style={{ ...inputStyle, width: 70, color: "#4F7FBF" }} />
+                              <div style={{ fontSize: 10, color: "#93A09A", marginTop: 2 }}>יח׳ ב{editProdVals.unit || "אריזה"}</div>
                             </Td>
-                            <Td>
-                              <select value={editProdVals.inventoryCategory || ""} onChange={e => setEditProdVals(v => ({ ...v, inventoryCategory: e.target.value }))} style={{ ...inputStyle, fontSize: 12 }}>
-                                <option value="">— כמו הספק —</option>
-                                {CATS.map(c => <option key={c.id} value={c.id}>{c.emoji} {c.label}</option>)}
-                              </select>
-                            </Td>
-                            <Td><input type="number" value={editProdVals.minStock || ""} onChange={e => setEditProdVals(v => ({ ...v, minStock: e.target.value }))} placeholder="מינ׳" style={{ ...inputStyle, width: 70, color: "#dc2626" }} /></Td>
-                            <Td><input type="number" value={editProdVals.maxStock || ""} onChange={e => setEditProdVals(v => ({ ...v, maxStock: e.target.value }))} placeholder="מקס׳" style={{ ...inputStyle, width: 70, color: "#16a34a" }} /></Td>
                             <Td>
                               <div style={{ display: "flex", gap: 6 }}>
                                 <button onClick={() => {
-                                  setProducts(prev => prev.map(pr => pr.id === p.id ? { ...pr, name: editProdVals.name, unit: editProdVals.unit, basePrice: parseFloat(editProdVals.basePrice) || 0, unitsPerPack: parseFloat(editProdVals.unitsPerPack) || 1, minStock: parseFloat(editProdVals.minStock) || 0, maxStock: parseFloat(editProdVals.maxStock) || 0, inventoryCategory: editProdVals.inventoryCategory || undefined } : pr));
+                                  setProducts(prev => prev.map(pr => pr.id === p.id ? { ...pr, name: editProdVals.name, unit: editProdVals.unit, basePrice: parseFloat(editProdVals.basePrice) || 0, unitsPerPack: parseFloat(editProdVals.unitsPerPack) || 1 } : pr));
                                   setEditProdId(null);
-                                }} style={{ background: "#22c55e", color: "#fff", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>✓</button>
-                                <button onClick={() => setEditProdId(null)} style={{ background: "#e2e8f0", color: "#64748b", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>✕</button>
+                                }} style={{ background: "#2E9E6B", color: "#fff", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>✓</button>
+                                <button onClick={() => setEditProdId(null)} style={{ background: "#E3E9E5", color: "#5F6B66", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>✕</button>
                               </div>
                             </Td>
                           </>
                         ) : (
                           <>
                             <Td>{p.name}</Td>
-                            <Td style={{ color: "#64748b" }}>{p.unit}</Td>
+                            <Td style={{ color: "#5F6B66" }}>{p.unit}</Td>
                             <Td>₪{fmt(p.basePrice)}</Td>
-                            <Td style={{ color: "#0284c7", fontWeight: 600 }}>{p.unitsPerPack > 1 ? `${p.unitsPerPack} יח׳` : <span style={{ color: "#cbd5e1" }}>—</span>}</Td>
-                            <Td style={{ fontSize: 11 }}>
-                              {p.inventoryCategory
-                                ? <span style={{ color: "#cc0000", fontWeight: 600 }}>{CATS.find(c => c.id === p.inventoryCategory)?.emoji} {CATS.find(c => c.id === p.inventoryCategory)?.label}</span>
-                                : <span style={{ color: "#cbd5e1" }}>כמו הספק</span>}
-                            </Td>
-                            <Td style={{ color: "#dc2626", fontWeight: p.minStock ? 700 : 400 }}>{p.minStock || <span style={{ color: "#cbd5e1" }}>—</span>}</Td>
-                            <Td style={{ color: "#16a34a", fontWeight: p.maxStock ? 700 : 400 }}>{p.maxStock || <span style={{ color: "#cbd5e1" }}>—</span>}</Td>
+                            <Td style={{ color: "#4F7FBF", fontWeight: 600 }}>{p.unitsPerPack > 1 ? `${p.unitsPerPack} יח׳` : <span style={{ color: "#CCD6D0" }}>—</span>}</Td>
                             <Td>
                               <div style={{ display: "flex", gap: 6 }}>
-                                <button onClick={() => { setEditProdId(p.id); setEditProdVals({ name: p.name, unit: p.unit, basePrice: String(p.basePrice), unitsPerPack: String(p.unitsPerPack || ""), minStock: String(p.minStock || ""), maxStock: String(p.maxStock || ""), inventoryCategory: p.inventoryCategory || "" }); }} style={{ background: "none", border: "none", color: "#64748b", cursor: "pointer", fontSize: 13 }}>✏️</button>
-                                <button onClick={() => delProduct(p.id)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 15 }}>×</button>
+                                <button onClick={() => { setEditProdId(p.id); setEditProdVals({ name: p.name, unit: p.unit, basePrice: String(p.basePrice), unitsPerPack: String(p.unitsPerPack || "") }); }} style={{ background: "none", border: "none", color: "#5F6B66", cursor: "pointer", fontSize: 13 }}>✏️</button>
+                                <button onClick={() => delProduct(p.id)} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 15 }}>×</button>
                               </div>
                             </Td>
                           </>
@@ -1144,7 +1309,7 @@ async function compressImage(file, maxWidthPx = 1600, quality = 0.82) {
 }
 
 
-function Invoices({ invoices, setInvoices, suppliers, products, setSuppliers, setProducts, settings, pending, setPending, pettyCash, setPettyCash, transfers = [], setTransfers }) {
+function Invoices({ onScan, invoices, setInvoices, suppliers, products, setSuppliers, setProducts, settings, pending, setPending, pettyCash, setPettyCash, transfers = [], setTransfers }) {
   const nowInv = new Date();
   const currentMonthKey = `${nowInv.getFullYear()}-${String(nowInv.getMonth() + 1).padStart(2, "0")}`;
   const [selectedMonth, setSelectedMonth] = useState(currentMonthKey);
@@ -1163,153 +1328,6 @@ function Invoices({ invoices, setInvoices, suppliers, products, setSuppliers, se
   const [newItem, setNewItem] = useState({ productId: "", price: "", qty: "1" });
   const [showForm, setShowForm] = useState(false);
   const [editInvoice, setEditInvoice] = useState(null);
-  const [scanning, setScanning] = useState(false);
-  const [scanResult, setScanResult] = useState(null);
-  const [scanError, setScanError] = useState("");
-  const [originalImageUrl, setOriginalImageUrl] = useState(null);
-  const [showLightbox, setShowLightbox] = useState(false);
-
-  const scanInvoice = async (file) => {
-    setScanning(true);
-    setScanResult(null);
-    setScanError("");
-    if (file.type !== "application/pdf") {
-      setOriginalImageUrl(URL.createObjectURL(file));
-    } else {
-      setOriginalImageUrl(null);
-    }
-    try {
-      const { base64, mediaType } = await compressImage(file);
-      const isPdf = mediaType === "application/pdf";
-
-      // בנה רשימת ספקים ומוצרים קיימים לעזר לAI
-      const suppliersList = suppliers.map(s => ({
-        id: s.id,
-        name: s.name,
-        products: products.filter(p => p.supplierId === s.id).map(p => ({ name: p.name, price: p.basePrice, unit: p.unit }))
-      }));
-
-      const response = await fetch("/api/scan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-5",
-          max_tokens: 1500,
-          messages: [{
-            role: "user",
-            content: [
-              { type: isPdf ? "document" : "image", source: { type: "base64", media_type: mediaType, data: base64 } },
-              { type: "text", text: `אתה מומחה בקריאת חשבוניות ישראליות. קרא את החשבונית בקפידה.
-
-ספקים קיימים במערכת (התאם לפי שם — אל תיצור ספק חדש אם הספק כבר קיים):
-${JSON.stringify(suppliersList, null, 2)}
-
-כללי התאמה:
-1. אם שם הספק בחשבונית דומה לספק קיים (גם אם לא זהה בדיוק) — החזר את ה-id שלו ב-supplierId
-2. אם פריט בחשבונית דומה למוצר קיים של הספק — השתמש בשם המוצר הקיים בדיוק
-3. רק אם ספק/מוצר לא קיים בכלל — צור חדש (השאר supplierId ריק)
-
-הכלל הקריטי לזיהוי כמות מול מחיר:
-- כמות (qty): מספר שלם קטן — 1, 2, 3, 5, 10, 24, 48
-- מחיר (price): מספר עם אגורות — 12.50, 45.90, 120.00
-- סה"כ שורה = qty × price. בדוק כל פריט לפני החזרה.
-
-החזר JSON בלבד, ללא markdown:
-{
-  "supplierName": "שם הספק כפי שמופיע בחשבונית",
-  "supplierId": "id של ספק קיים אם זוהה, אחרת ריק",
-  "date": "YYYY-MM-DD",
-  "invoiceNum": "מספר החשבונית",
-  "items": [{ "name": "שם פריט", "unit": "יחידת מידה", "qty": 1.0, "price": 0.0 }],
-  "total": 0.0
-}` }
-            ]
-          }]
-        })
-      });
-      const rawText = await response.text();
-      const data = JSON.parse(rawText);
-      const text = data.content?.find(b => b.type === "text")?.text || "";
-      const clean = text.replace(/```json|```/g, "").trim();
-      const parsed = JSON.parse(clean);
-      setScanResult(parsed);
-    } catch (e) {
-      setScanError("שגיאה: " + e.message);
-    }
-    setScanning(false);
-  };
-
-  const applyScanResult = () => {
-    if (!scanResult) return;
-    // AI מחזיר supplierId אם זיהה ספק קיים — אחרת מחפשים לפי שם
-    let existingSupplier = scanResult.supplierId
-      ? suppliers.find(s => s.id === scanResult.supplierId)
-      : suppliers.find(s => s.name.trim().replace(/\s+/g, ' ') === scanResult.supplierName?.trim().replace(/\s+/g, ' '));
-
-    // fallback — חיפוש חלקי אם עדיין לא נמצא
-    if (!existingSupplier && scanResult.supplierName) {
-      const scanName = scanResult.supplierName.trim().toLowerCase();
-      existingSupplier = suppliers.find(s =>
-        s.name.toLowerCase().includes(scanName) || scanName.includes(s.name.toLowerCase())
-      );
-    }
-
-    const isNewSupplier = !existingSupplier;
-    const supId = existingSupplier?.id || Date.now().toString();
-    const supName = scanResult.supplierName;
-
-    // Check for new products and price alerts
-    const itemsAnalysis = (scanResult.items || []).map(item => {
-      const itemName = item.name?.trim().toLowerCase() || "";
-      // חיפוש מדויק קודם, אחר כך חלקי
-      let existingProd = products.find(p => p.supplierId === supId && p.name.trim().toLowerCase() === itemName);
-      if (!existingProd) {
-        existingProd = products.find(p => p.supplierId === supId && (
-          p.name.toLowerCase().includes(itemName) || itemName.includes(p.name.toLowerCase())
-        ));
-      }
-      // אם מצאנו — השתמש בשם המוצר הקיים
-      if (existingProd) item = { ...item, name: existingProd.name };
-      const isNew = !existingProd;
-      const priceDiff = existingProd ? ((parseFloat(item.price) - existingProd.basePrice) / existingProd.basePrice) * 100 : 0;
-      const hasAlert = !isNew && priceDiff > 5;
-      return { ...item, isNew, hasAlert, priceDiff, existingProd };
-    });
-
-    const needsApproval = isNewSupplier || itemsAnalysis.some(i => i.isNew || i.hasAlert);
-
-    // Build the pending item
-    const pendingItem = {
-      id: Date.now().toString(),
-      timestamp: new Date().toISOString(),
-      scanResult,
-      supId,
-      supName,
-      isNewSupplier,
-      itemsAnalysis,
-      needsApproval,
-      status: "pending"
-    };
-
-    setPending(p => [...p, pendingItem]);
-    setScanResult(null);
-
-    if (needsApproval) {
-      const msg = ["⏳ החשבונית נשלחה לאישור אוהד!",
-        isNewSupplier ? "• ספק חדש: " + supName : "",
-        itemsAnalysis.filter(i => i.isNew).length > 0 ? "• " + itemsAnalysis.filter(i => i.isNew).length + " מוצרים חדשים" : "",
-        itemsAnalysis.filter(i => i.hasAlert).length > 0 ? "• " + itemsAnalysis.filter(i => i.hasAlert).length + " חריגות מחיר" : "",
-        "", "לחץ על טאב 🔔 התראות לאישור"
-      ].filter(Boolean).join("\n");
-      alert(msg);
-    } else {
-      // No approval needed - save directly
-      approvePendingItem(pendingItem, suppliers, products, setSuppliers, setProducts, setInvoices, setPending);
-    }
-  };
-
-  // Also update the Invoices component to pass setPending
-  const handleScanResult = (result) => { setScanResult(result); };
 
   const supProducts = products.filter((p) => p.supplierId === form.supplierId);
   const addItem = () => {
@@ -1335,118 +1353,23 @@ ${JSON.stringify(suppliersList, null, 2)}
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       {/* Month selector */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
-        <span style={{ fontSize: 13, color: "#64748b" }}>📅 חודש:</span>
-        <input type="month" value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)} style={{ ...inputStyle, width: "auto" }} />
-        {selectedMonth !== currentMonthKey && <button onClick={() => setSelectedMonth(currentMonthKey)} style={{ background: "#cc0000", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
-        {selectedMonth !== currentMonthKey && <span style={{ fontSize: 11, color: "#f59e0b", fontWeight: 600 }}>מציג {selectedMonth}</span>}
+      <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #E3E9E5", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
+        <span style={{ fontSize: 13, color: "#5F6B66" }}>📅 חודש:</span>
+        <MonthPicker value={selectedMonth} onChange={setSelectedMonth} />
+        {selectedMonth !== currentMonthKey && <button onClick={() => setSelectedMonth(currentMonthKey)} style={{ background: "#23805A", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
+        {selectedMonth !== currentMonthKey && <span style={{ fontSize: 11, color: "#B8862B", fontWeight: 600 }}>מציג {selectedMonth}</span>}
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
         <div style={{ color: "#888", fontSize: 13 }}>{invoices.filter(i => i.date?.startsWith(monthKey)).length} חשבוניות | {monthKey}</div>
         <div style={{ display: "flex", gap: 8 }}>
-          <label style={{ background: "#7c3aed", color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontWeight: 700, fontSize: 13, whiteSpace: "nowrap", opacity: scanning ? 0.6 : 1 }}>
-            {scanning ? "⏳ סורק..." : "📸 סרוק חשבונית"}
-            <input type="file" accept="image/*,application/pdf" style={{ display: "none" }} onChange={e => e.target.files[0] && scanInvoice(e.target.files[0])} disabled={scanning} />
-          </label>
+          <button type="button" className="nyh-ghost" onClick={onScan}>צלם תעודה</button>
           <Btn onClick={() => setShowForm(!showForm)} style={showForm ? { background: "#666" } : {}}>{showForm ? "✕ סגור" : "+ הכנסה ידנית"}</Btn>
         </div>
       </div>
 
-      {scanError && <div style={{ background: "#fff5f5", border: "1px solid #ef4444", borderRadius: 8, padding: "10px 14px", color: "#f87171", fontSize: 13 }}>❌ {scanError}</div>}
-
-      {/* Lightbox */}
-      {showLightbox && originalImageUrl && (
-        <div onClick={() => setShowLightbox(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.93)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", cursor: "zoom-out" }}>
-          <img src={originalImageUrl} style={{ maxWidth: "95vw", maxHeight: "95vh", objectFit: "contain", borderRadius: 8 }} alt="חשבונית מקורית" />
-          <div style={{ position: "absolute", top: 16, right: 16, background: "#f1f5f9", color: "#fff", borderRadius: 8, padding: "6px 14px", fontSize: 13 }}>לחץ לסגירה ✕</div>
-        </div>
-      )}
-
-      {scanResult && (
-        <Card title="📋 תוצאת סריקה — ערוך ואשר">
-          {/* Magnifier button */}
-          {originalImageUrl && (
-            <div style={{ marginBottom: 12 }}>
-              <button onClick={() => setShowLightbox(true)} style={{ background: "#f1f5f9", border: "1px solid #cc0000", color: "#1e293b", borderRadius: 8, padding: "7px 16px", cursor: "pointer", fontSize: 13, fontWeight: 700, fontFamily: "inherit" }}>
-                🔍 הצג חשבונית מקורית להשוואה
-              </button>
-            </div>
-          )}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 14 }}>
-            <div>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>ספק</div>
-              <input value={scanResult.supplierName || ""} onChange={e => setScanResult(p => ({ ...p, supplierName: e.target.value }))} style={{ ...inputStyle, width: "100%", color: "#1e293b", fontWeight: 700 }} />
-              <select
-                value={suppliers.find(s => s.name.trim() === scanResult.supplierName?.trim())?.id || ""}
-                onChange={e => {
-                  const sup = suppliers.find(s => s.id === e.target.value);
-                  if (sup) setScanResult(p => ({ ...p, supplierName: sup.name }));
-                }}
-                style={{ ...inputStyle, marginTop: 4, fontSize: 12, color: "#64748b" }}
-              >
-                <option value="">— בחר מהרשימה —</option>
-                {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-            </div>
-            <div>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>תאריך</div>
-              <input type="date" value={scanResult.date || ""} onChange={e => setScanResult(p => ({ ...p, date: e.target.value }))} style={{ ...inputStyle, width: "100%" }} />
-            </div>
-            <div>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>מס׳ חשבונית</div>
-              <input value={scanResult.invoiceNum || ""} onChange={e => setScanResult(p => ({ ...p, invoiceNum: e.target.value }))} style={{ ...inputStyle, width: "100%" }} />
-            </div>
-          </div>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginBottom: 14 }}>
-            <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #cbd5e1" }}><Th>פריט (ערוך/בחר מרשימה)</Th><Th>כמות</Th><Th>יחידה</Th><Th>מחיר ליחידה</Th><Th>סה״כ</Th><Th></Th></tr></thead>
-            <tbody>
-              {(scanResult.items || []).map((item, i) => {
-                const sup = suppliers.find(s => s.name.trim() === scanResult.supplierName?.trim());
-                const supProds = sup ? products.filter(p => p.supplierId === sup.id) : [];
-                const matchedProd = supProds.find(p => p.name.trim() === item.name?.trim());
-                return (
-                  <tr key={i} style={{ borderBottom: "1px solid #e2e8f0" }}>
-                    <Td>
-                      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                        <input value={item.name || ""} onChange={e => setScanResult(p => ({ ...p, items: p.items.map((it, idx) => idx === i ? { ...it, name: e.target.value } : it) }))} style={{ ...inputStyle, width: "100%", color: matchedProd ? "#22c55e" : "#e2e8f0", fontSize: 12 }} placeholder="שם פריט" />
-                        {supProds.length > 0 && (
-                          <select onChange={e => { if (e.target.value) { const p = supProds.find(x => x.id === e.target.value); if (p) setScanResult(prev => ({ ...prev, items: prev.items.map((it, idx) => idx === i ? { ...it, name: p.name, unit: p.unit, price: String(p.basePrice) } : it) })); e.target.value = ""; }}} style={{ ...inputStyle, fontSize: 11, color: "#64748b" }}>
-                            <option value="">🔗 קשר לפריט קיים...</option>
-                            {supProds.map(p => <option key={p.id} value={p.id}>{p.name} | בסיס: ₪{fmt(p.basePrice)}</option>)}
-                          </select>
-                        )}
-                        {matchedProd && <div style={{ fontSize: 10, color: "#22c55e" }}>✓ מקושר למוצר במערכת</div>}
-                      </div>
-                    </Td>
-                    <Td><input type="number" value={item.qty || ""} onChange={e => setScanResult(p => ({ ...p, items: p.items.map((it, idx) => idx === i ? { ...it, qty: e.target.value } : it) }))} style={{ ...inputStyle, width: 70, textAlign: "center" }} /></Td>
-                    <Td>
-                      <select value={item.unit || "יחידה"} onChange={e => setScanResult(p => ({ ...p, items: p.items.map((it, idx) => idx === i ? { ...it, unit: e.target.value } : it) }))} style={{ ...inputStyle, minWidth: 70 }}>
-                        {['ק"ג', "יחידה", "ליטר", "קרטון", "שק", "קופסה", "100 גרם"].map(u => <option key={u}>{u}</option>)}
-                      </select>
-                    </Td>
-                    <Td><input type="number" value={item.price || ""} onChange={e => setScanResult(p => ({ ...p, items: p.items.map((it, idx) => idx === i ? { ...it, price: e.target.value } : it) }))} style={{ ...inputStyle, width: 90, textAlign: "center", color: "#1e293b" }} /></Td>
-                    <Td style={{ color: "#1e293b", fontWeight: 700 }}>₪{fmt(parseFloat(item.price || 0) * parseFloat(item.qty || 0))}</Td>
-                    <Td><button onClick={() => setScanResult(p => ({ ...p, items: p.items.filter((_, idx) => idx !== i) }))} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 16 }}>×</button></Td>
-                  </tr>
-                );
-              })}
-              <tr style={{ borderTop: "2px solid #cbd5e1", fontWeight: 700 }}>
-                <Td colSpan={4} style={{ color: "#64748b" }}>סה״כ</Td>
-                <Td style={{ color: "#22c55e" }}>₪{fmt((scanResult.items || []).reduce((a, i) => a + parseFloat(i.price || 0) * parseFloat(i.qty || 0), 0))}</Td>
-                <Td></Td>
-              </tr>
-            </tbody>
-          </table>
-          <div style={{ display: "flex", gap: 10 }}>
-            <Btn onClick={applyScanResult} style={{ background: "#22c55e" }}>✅ אשר ושמור חשבונית</Btn>
-            <Btn onClick={() => setScanResult(null)} style={{ background: "#94a3b8" }}>✕ בטל</Btn>
-          </div>
-        </Card>
-      )}
-
       {showForm && (
-        <Card title="הכנסת חשבונית חדשה" accent="#cc0000">
+        <Card title="הכנסת חשבונית חדשה" accent="#2E9E6B">
           <div style={{ display: "flex", gap: 10, marginBottom: 16, flexWrap: "wrap" }}>
             <select value={form.supplierId} onChange={(e) => setForm((f) => ({ ...f, supplierId: e.target.value, items: [] }))}
               style={{ ...inputStyle, flex: 2 }}>
@@ -1459,8 +1382,8 @@ ${JSON.stringify(suppliersList, null, 2)}
 
           {form.supplierId && (
             <>
-              <div style={{ background: "#f1f5f9", borderRadius: 8, padding: "12px 14px", marginBottom: 12 }}>
-                <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8, fontWeight: 600 }}>הוספת פריט:</div>
+              <div style={{ background: "#F1F6F3", borderRadius: 8, padding: "12px 14px", marginBottom: 12 }}>
+                <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 8, fontWeight: 600 }}>הוספת פריט:</div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <select value={newItem.productId} onChange={(e) => {
                     const prod = products.find((p) => p.id === e.target.value);
@@ -1476,7 +1399,7 @@ ${JSON.stringify(suppliersList, null, 2)}
               </div>
 
               {formAlerts.length > 0 && (
-                <div style={{ background: "#fff5f5", border: "1px solid #ef4444", borderRadius: 8, padding: "10px 14px", marginBottom: 12, color: "#f87171", fontSize: 13 }}>
+                <div style={{ background: "#FBECEA", border: "1px solid #D9645C", borderRadius: 8, padding: "10px 14px", marginBottom: 12, color: "#D9645C", fontSize: 13 }}>
                   ⚠️ <strong>שים לב!</strong> {formAlerts.length} פריט/ים חרגו ביותר מ-5% ממחיר הבסיס. בדוק לפני שמירה!
                 </div>
               )}
@@ -1484,7 +1407,7 @@ ${JSON.stringify(suppliersList, null, 2)}
               {form.items.length > 0 && (
                 <>
                   <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginBottom: 14 }}>
-                    <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #cbd5e1" }}><Th>פריט</Th><Th>כמות</Th><Th>מחיר בסיס</Th><Th>מחיר בחשבונית</Th><Th>סה״כ שורה</Th><Th>סטטוס</Th><Th></Th></tr></thead>
+                    <thead><tr style={{ color: "#5F6B66", borderBottom: "1px solid #CCD6D0" }}><Th>פריט</Th><Th>כמות</Th><Th>מחיר בסיס</Th><Th>מחיר בחשבונית</Th><Th>סה״כ שורה</Th><Th>סטטוס</Th><Th></Th></tr></thead>
                     <tbody>
                       {form.items.map((item) => {
                         const prod = products.find((p) => p.id === item.productId);
@@ -1494,25 +1417,25 @@ ${JSON.stringify(suppliersList, null, 2)}
                         const diff = base > 0 ? ((price - base) / base) * 100 : 0;
                         const alert = diff > 5;
                         return (
-                          <tr key={item.id} style={{ borderBottom: "1px solid #e2e8f0", background: alert ? "#fff5f5" : "transparent" }}>
+                          <tr key={item.id} style={{ borderBottom: "1px solid #E3E9E5", background: alert ? "#FBECEA" : "transparent" }}>
                             <Td>{prod?.name}</Td>
                             <Td>{qty} {prod?.unit}</Td>
-                            <Td style={{ color: "#64748b" }}>₪{fmt(base)}</Td>
-                            <Td style={{ color: alert ? "#f87171" : "#e2e8f0", fontWeight: alert ? 700 : 400 }}>₪{fmt(price)}</Td>
-                            <Td style={{ color: "#1e293b" }}>₪{fmt(price * qty)}</Td>
-                            <Td>{alert ? <span style={{ color: "#ef4444", fontWeight: 700, fontSize: 12 }}>+{diff.toFixed(1)}% ⚠️</span> : <span style={{ color: "#22c55e", fontSize: 12 }}>✓ תקין</span>}</Td>
-                            <Td><button onClick={() => removeItem(item.id)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 16 }}>×</button></Td>
+                            <Td style={{ color: "#5F6B66" }}>₪{fmt(base)}</Td>
+                            <Td style={{ color: alert ? "#D9645C" : "#E3E9E5", fontWeight: alert ? 700 : 400 }}>₪{fmt(price)}</Td>
+                            <Td style={{ color: "#1F2A26" }}>₪{fmt(price * qty)}</Td>
+                            <Td>{alert ? <span style={{ color: "#D9645C", fontWeight: 700, fontSize: 12 }}>+{diff.toFixed(1)}% ⚠️</span> : <span style={{ color: "#2E9E6B", fontSize: 12 }}>✓ תקין</span>}</Td>
+                            <Td><button onClick={() => removeItem(item.id)} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 16 }}>×</button></Td>
                           </tr>
                         );
                       })}
-                      <tr style={{ borderTop: "2px solid #cbd5e1" }}>
-                        <Td colSpan={4} style={{ color: "#64748b", fontWeight: 700 }}>סה״כ חשבונית:</Td>
-                        <Td style={{ color: "#1e293b", fontWeight: 700, fontSize: 15 }}>₪{fmt(formTotal)}</Td>
+                      <tr style={{ borderTop: "2px solid #CCD6D0" }}>
+                        <Td colSpan={4} style={{ color: "#5F6B66", fontWeight: 700 }}>סה״כ חשבונית:</Td>
+                        <Td style={{ color: "#1F2A26", fontWeight: 700, fontSize: 15 }}>₪{fmt(formTotal)}</Td>
                         <Td colSpan={2}></Td>
                       </tr>
                     </tbody>
                   </table>
-                  <Btn onClick={saveInvoice} style={{ background: "#22c55e" }}>💾 שמור חשבונית</Btn>
+                  <Btn onClick={saveInvoice} style={{ background: "#2E9E6B" }}>💾 שמור חשבונית</Btn>
                 </>
               )}
             </>
@@ -1522,55 +1445,55 @@ ${JSON.stringify(suppliersList, null, 2)}
 
       {/* העברות בין סניפים */}
       <Card title="🔄 העברות בין סניפים">
-        <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10 }}>
+        <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 10 }}>
           העברת מוצרים לסניף אחר — יוצאת מפחיתה מהפוד קוסט, נכנסת מוסיפה.
         </div>
 
         {/* Summary */}
         {monthTransfers.length > 0 && (
           <div style={{ display: "flex", gap: 12, marginBottom: 14, flexWrap: "wrap" }}>
-            {transfersOut.length > 0 && <div style={{ background: "#fff5f5", border: "1px solid #fecaca", borderRadius: 8, padding: "8px 14px" }}>
-              <div style={{ fontSize: 11, color: "#64748b" }}>יצא מהסניף החודש</div>
-              <div style={{ fontWeight: 800, color: "#cc0000" }}>-₪{fmt(transferOutCost)}</div>
-              <div style={{ fontSize: 10, color: "#94a3b8" }}>{transfersOut.length} העברות</div>
+            {transfersOut.length > 0 && <div style={{ background: "#FBECEA", border: "1px solid #F3CFCB", borderRadius: 8, padding: "8px 14px" }}>
+              <div style={{ fontSize: 11, color: "#5F6B66" }}>יצא מהסניף החודש</div>
+              <div style={{ fontWeight: 800, color: "#2E9E6B" }}>-₪{fmt(transferOutCost)}</div>
+              <div style={{ fontSize: 10, color: "#93A09A" }}>{transfersOut.length} העברות</div>
             </div>}
-            {transfersIn.length > 0 && <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 8, padding: "8px 14px" }}>
-              <div style={{ fontSize: 11, color: "#64748b" }}>נכנס לסניף החודש</div>
-              <div style={{ fontWeight: 800, color: "#16a34a" }}>+₪{fmt(transferInCost)}</div>
-              <div style={{ fontSize: 10, color: "#94a3b8" }}>{transfersIn.length} העברות</div>
+            {transfersIn.length > 0 && <div style={{ background: "#E7F4EC", border: "1px solid #CFE6D8", borderRadius: 8, padding: "8px 14px" }}>
+              <div style={{ fontSize: 11, color: "#5F6B66" }}>נכנס לסניף החודש</div>
+              <div style={{ fontWeight: 800, color: "#2E9E6B" }}>+₪{fmt(transferInCost)}</div>
+              <div style={{ fontSize: 10, color: "#93A09A" }}>{transfersIn.length} העברות</div>
             </div>}
           </div>
         )}
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: showTransferForm ? 12 : 0 }}>
           <div />
-          <Btn onClick={() => setShowTransferForm(!showTransferForm)} style={{ background: showTransferForm ? "#94a3b8" : "#0284c7" }}>
+          <Btn onClick={() => setShowTransferForm(!showTransferForm)} style={{ background: showTransferForm ? "#93A09A" : "#4F7FBF" }}>
             {showTransferForm ? "✕ סגור" : "+ רשום העברה"}
           </Btn>
         </div>
 
         {showTransferForm && (
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end", background: "#f8fafc", borderRadius: 8, padding: 12, marginBottom: 12 }}>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end", background: "#F8FAF9", borderRadius: 8, padding: 12, marginBottom: 12 }}>
             <div>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>תאריך</div>
+              <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>תאריך</div>
               <input type="date" value={transferForm.date} onChange={e => setTransferForm(f => ({ ...f, date: e.target.value }))} style={{ ...inputStyle, minWidth: 140 }} />
             </div>
             <div>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>כיוון</div>
+              <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>כיוון</div>
               <select value={transferForm.direction} onChange={e => setTransferForm(f => ({ ...f, direction: e.target.value }))} style={inputStyle}>
                 <option value="out">📤 יצא מהסניף</option>
                 <option value="in">📥 נכנס לסניף</option>
               </select>
             </div>
             <div>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>סניף שני</div>
+              <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>סניף שני</div>
               <select value={transferForm.branch} onChange={e => setTransferForm(f => ({ ...f, branch: e.target.value }))} style={inputStyle}>
                 <option value="יבנה">יבנה</option>
                 <option value="אשדוד">אשדוד</option>
               </select>
             </div>
             <div style={{ flex: 2, minWidth: 140 }}>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>מוצר</div>
+              <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>מוצר</div>
               <select value={transferForm.productId} onChange={e => {
                 const prod = products.find(p => p.id === e.target.value);
                 setTransferForm(f => ({ ...f, productId: e.target.value, pricePerUnit: prod ? String(prod.basePrice) : "" }));
@@ -1586,15 +1509,15 @@ ${JSON.stringify(suppliersList, null, 2)}
               </select>
             </div>
             <div>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>כמות</div>
+              <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>כמות</div>
               <input type="number" value={transferForm.qty} onChange={e => setTransferForm(f => ({ ...f, qty: e.target.value }))} placeholder="0" style={{ ...inputStyle, width: 80 }} />
             </div>
             <div>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>מחיר ליחידה</div>
+              <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>מחיר ליחידה</div>
               <input type="number" value={transferForm.pricePerUnit} onChange={e => setTransferForm(f => ({ ...f, pricePerUnit: e.target.value }))} placeholder="0" style={{ ...inputStyle, width: 90 }} />
             </div>
             <div style={{ flex: 2 }}>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>הערה</div>
+              <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>הערה</div>
               <input value={transferForm.note} onChange={e => setTransferForm(f => ({ ...f, note: e.target.value }))} placeholder="סיבה..." style={inputStyle} />
             </div>
             <Btn onClick={() => {
@@ -1614,47 +1537,47 @@ ${JSON.stringify(suppliersList, null, 2)}
                 note: transferForm.note,
               }]);
               setTransferForm(f => ({ ...f, qty: "", note: "", pricePerUnit: prod ? String(prod.basePrice) : "" }));
-            }} style={{ background: "#0284c7" }}>💾 שמור</Btn>
+            }} style={{ background: "#4F7FBF" }}>💾 שמור</Btn>
           </div>
         )}
 
         {/* History */}
         {monthTransfers.length > 0 && (
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-            <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #e2e8f0" }}><Th>תאריך</Th><Th>כיוון</Th><Th>סניף</Th><Th>מוצר</Th><Th>כמות</Th><Th>סה״כ</Th><Th>הערה</Th><Th></Th></tr></thead>
+            <thead><tr style={{ color: "#5F6B66", borderBottom: "1px solid #E3E9E5" }}><Th>תאריך</Th><Th>כיוון</Th><Th>סניף</Th><Th>מוצר</Th><Th>כמות</Th><Th>סה״כ</Th><Th>הערה</Th><Th></Th></tr></thead>
             <tbody>
               {[...monthTransfers].reverse().map(t => (
-                <tr key={t.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                  <Td style={{ color: "#64748b" }}>{t.date}</Td>
-                  <Td><span style={{ fontSize: 11, fontWeight: 700, color: t.direction === "out" ? "#cc0000" : "#16a34a", background: t.direction === "out" ? "#fff5f5" : "#f0fdf4", borderRadius: 6, padding: "2px 8px" }}>{t.direction === "out" ? "📤 יצא" : "📥 נכנס"}</span></Td>
-                  <Td style={{ color: "#64748b" }}>{t.branch}</Td>
+                <tr key={t.id} style={{ borderBottom: "1px solid #F1F6F3" }}>
+                  <Td style={{ color: "#5F6B66" }}>{t.date}</Td>
+                  <Td><span style={{ fontSize: 11, fontWeight: 700, color: t.direction === "out" ? "#2E9E6B" : "#2E9E6B", background: t.direction === "out" ? "#FBECEA" : "#E7F4EC", borderRadius: 6, padding: "2px 8px" }}>{t.direction === "out" ? "📤 יצא" : "📥 נכנס"}</span></Td>
+                  <Td style={{ color: "#5F6B66" }}>{t.branch}</Td>
                   <Td style={{ fontWeight: 600 }}>{t.productName}</Td>
                   <Td>{t.qty}</Td>
-                  <Td style={{ fontWeight: 700, color: t.direction === "out" ? "#cc0000" : "#16a34a" }}>{t.direction === "out" ? "-" : "+"}₪{fmt(t.total)}</Td>
-                  <Td style={{ color: "#94a3b8", fontSize: 11 }}>{t.note}</Td>
-                  <Td><button onClick={() => setTransfers(p => p.filter(x => x.id !== t.id))} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 14 }}>×</button></Td>
+                  <Td style={{ fontWeight: 700, color: t.direction === "out" ? "#2E9E6B" : "#2E9E6B" }}>{t.direction === "out" ? "-" : "+"}₪{fmt(t.total)}</Td>
+                  <Td style={{ color: "#93A09A", fontSize: 11 }}>{t.note}</Td>
+                  <Td><button onClick={() => setTransfers(p => p.filter(x => x.id !== t.id))} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 14 }}>×</button></Td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
-        {monthTransfers.length === 0 && <div style={{ color: "#cbd5e1", fontSize: 12 }}>אין העברות בין סניפים החודש</div>}
+        {monthTransfers.length === 0 && <div style={{ color: "#CCD6D0", fontSize: 12 }}>אין העברות בין סניפים החודש</div>}
       </Card>
 
       {/* קופה קטנה */}
       <Card title="🛒 קופה קטנה — רכישות יומיות">
-        <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10 }}>בצל, פטרוזיליה וכו׳ — הזן סכום כולל מע"מ, המערכת מחשבת אוטומטית את הנטו (÷1.18)</div>
+        <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 10 }}>בצל, פטרוזיליה וכו׳ — הזן סכום כולל מע"מ, המערכת מחשבת אוטומטית את הנטו (÷1.18)</div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end", marginBottom: 12 }}>
           <div>
-            <div style={{ fontSize: 11, color: "#64748b", marginBottom: 3 }}>תאריך</div>
+            <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 3 }}>תאריך</div>
             <input type="date" value={pettyForm.date} onChange={e => setPettyForm(f => ({ ...f, date: e.target.value }))} style={{ ...inputStyle, minWidth: 150 }} />
           </div>
           <div style={{ flex: 2 }}>
-            <div style={{ fontSize: 11, color: "#64748b", marginBottom: 3 }}>תיאור (אופציונלי)</div>
+            <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 3 }}>תיאור (אופציונלי)</div>
             <input value={pettyForm.description} onChange={e => setPettyForm(f => ({ ...f, description: e.target.value }))} placeholder="בצל, עגבניות..." style={inputStyle} />
           </div>
           <div>
-            <div style={{ fontSize: 11, color: "#64748b", marginBottom: 3 }}>סכום כולל מע"מ (₪)</div>
+            <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 3 }}>סכום כולל מע"מ (₪)</div>
             <input type="number" value={pettyForm.amount} onChange={e => setPettyForm(f => ({ ...f, amount: e.target.value }))} placeholder="0" style={{ ...inputStyle, minWidth: 110 }} />
           </div>
           <Btn onClick={() => {
@@ -1662,34 +1585,34 @@ ${JSON.stringify(suppliersList, null, 2)}
             const net = parseFloat(pettyForm.amount) / 1.18;
             setPettyCash(p => [...p, { id: Date.now().toString(), date: pettyForm.date, description: pettyForm.description, amountGross: parseFloat(pettyForm.amount), amountNet: Math.round(net * 100) / 100 }]);
             setPettyForm({ date: today(), description: "", amount: "" });
-          }} style={{ background: "#f59e0b" }}>+ הוסף</Btn>
+          }} style={{ background: "#B8862B" }}>+ הוסף</Btn>
         </div>
 
         {/* רשימת קופה קטנה לחודש */}
         {(pettyCash || []).filter(p => p.date?.startsWith(monthKey)).length > 0 && (
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-            <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #e2e8f0" }}><Th>תאריך</Th><Th>תיאור</Th><Th>כולל מע"מ</Th><Th>נטו (÷1.18)</Th><Th></Th></tr></thead>
+            <thead><tr style={{ color: "#5F6B66", borderBottom: "1px solid #E3E9E5" }}><Th>תאריך</Th><Th>תיאור</Th><Th>כולל מע"מ</Th><Th>נטו (÷1.18)</Th><Th></Th></tr></thead>
             <tbody>
               {[...(pettyCash || [])].filter(p => p.date?.startsWith(monthKey)).reverse().map(p => (
-                <tr key={p.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                  <Td style={{ color: "#64748b" }}>{p.date}</Td>
+                <tr key={p.id} style={{ borderBottom: "1px solid #F1F6F3" }}>
+                  <Td style={{ color: "#5F6B66" }}>{p.date}</Td>
                   <Td>{p.description || "—"}</Td>
-                  <Td style={{ color: "#f59e0b", fontWeight: 600 }}>₪{fmt(p.amountGross)}</Td>
-                  <Td style={{ color: "#1e293b", fontWeight: 700 }}>₪{fmt(p.amountNet)}</Td>
-                  <Td><button onClick={() => setPettyCash(prev => prev.filter(x => x.id !== p.id))} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 15 }}>×</button></Td>
+                  <Td style={{ color: "#B8862B", fontWeight: 600 }}>₪{fmt(p.amountGross)}</Td>
+                  <Td style={{ color: "#1F2A26", fontWeight: 700 }}>₪{fmt(p.amountNet)}</Td>
+                  <Td><button onClick={() => setPettyCash(prev => prev.filter(x => x.id !== p.id))} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 15 }}>×</button></Td>
                 </tr>
               ))}
-              <tr style={{ borderTop: "2px solid #e2e8f0", fontWeight: 700 }}>
-                <Td colSpan={2} style={{ color: "#64748b" }}>סה״כ חודש</Td>
-                <Td style={{ color: "#f59e0b" }}>₪{fmt((pettyCash || []).filter(p => p.date?.startsWith(monthKey)).reduce((a, p) => a + p.amountGross, 0))}</Td>
-                <Td style={{ color: "#cc0000" }}>₪{fmt((pettyCash || []).filter(p => p.date?.startsWith(monthKey)).reduce((a, p) => a + p.amountNet, 0))}</Td>
+              <tr style={{ borderTop: "2px solid #E3E9E5", fontWeight: 700 }}>
+                <Td colSpan={2} style={{ color: "#5F6B66" }}>סה״כ חודש</Td>
+                <Td style={{ color: "#B8862B" }}>₪{fmt((pettyCash || []).filter(p => p.date?.startsWith(monthKey)).reduce((a, p) => a + p.amountGross, 0))}</Td>
+                <Td style={{ color: "#2E9E6B" }}>₪{fmt((pettyCash || []).filter(p => p.date?.startsWith(monthKey)).reduce((a, p) => a + p.amountNet, 0))}</Td>
                 <Td></Td>
               </tr>
             </tbody>
           </table>
         )}
         {(pettyCash || []).filter(p => p.date?.startsWith(monthKey)).length === 0 && (
-          <div style={{ color: "#cbd5e1", fontSize: 12 }}>אין רכישות קופה קטנה לחודש זה</div>
+          <div style={{ color: "#CCD6D0", fontSize: 12 }}>אין רכישות קופה קטנה לחודש זה</div>
         )}
       </Card>
 
@@ -1704,61 +1627,61 @@ ${JSON.stringify(suppliersList, null, 2)}
             });
             const isEditing = editInvoice?.id === inv.id;
             return (
-              <div key={inv.id} style={{ background: "#ffffff", border: `1px solid ${isEditing ? "#cc0000" : "#e2e8f0"}`, borderRadius: 8, overflow: "hidden" }}>
+              <div key={inv.id} style={{ background: "#ffffff", border: `1px solid ${isEditing ? "#2E9E6B" : "#E3E9E5"}`, borderRadius: 8, overflow: "hidden" }}>
                 {/* Row */}
                 <div style={{ padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}
                   onClick={() => setEditInvoice(isEditing ? null : { ...inv, items: inv.items.map(i => ({ ...i })) })}>
                   <div>
                     <div style={{ fontWeight: 700 }}>{sup?.name || "ספק לא ידוע"}</div>
-                    <div style={{ fontSize: 12, color: "#64748b" }}>{inv.date} | חשבונית {inv.invoiceNum || "—"} | {(inv.items || []).length} פריטים</div>
+                    <div style={{ fontSize: 12, color: "#5F6B66" }}>{inv.date} | חשבונית {inv.invoiceNum || "—"} | {(inv.items || []).length} פריטים</div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    {itemAlerts.length > 0 && <span style={{ background: "#fff5f5", color: "#f87171", border: "1px solid #ef4444", borderRadius: 5, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>⚠️ {itemAlerts.length} חריגות</span>}
-                    <span style={{ color: "#1e293b", fontWeight: 800, fontSize: 15 }}>₪{fmt(inv.total)}</span>
-                    <span style={{ color: "#64748b", fontSize: 12 }}>{isEditing ? "▲ סגור" : "✏️ ערוך"}</span>
+                    {itemAlerts.length > 0 && <span style={{ background: "#FBECEA", color: "#D9645C", border: "1px solid #D9645C", borderRadius: 5, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>⚠️ {itemAlerts.length} חריגות</span>}
+                    <span style={{ color: "#1F2A26", fontWeight: 800, fontSize: 15 }}>₪{fmt(inv.total)}</span>
+                    <span style={{ color: "#5F6B66", fontSize: 12 }}>{isEditing ? "▲ סגור" : "✏️ ערוך"}</span>
                     <button onClick={(e) => { e.stopPropagation(); if (window.confirm("למחוק חשבונית זו?")) setInvoices((p) => p.filter((i) => i.id !== inv.id)); }}
-                      style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 18 }}>×</button>
+                      style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 18 }}>×</button>
                   </div>
                 </div>
 
                 {/* Edit panel */}
                 {isEditing && (
-                  <div style={{ borderTop: "1px solid #e2e8f0", padding: 16 }}>
+                  <div style={{ borderTop: "1px solid #E3E9E5", padding: 16 }}>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 14 }}>
                       <div>
-                        <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>ספק</div>
+                        <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>ספק</div>
                         <select value={editInvoice.supplierId} onChange={e => setEditInvoice(p => ({ ...p, supplierId: e.target.value }))} style={{ ...inputStyle, width: "100%" }}>
                           {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                         </select>
                       </div>
                       <div>
-                        <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>תאריך</div>
+                        <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>תאריך</div>
                         <input type="date" value={editInvoice.date} onChange={e => setEditInvoice(p => ({ ...p, date: e.target.value }))} style={{ ...inputStyle, width: "100%" }} />
                       </div>
                       <div>
-                        <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>מס׳ חשבונית</div>
+                        <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>מס׳ חשבונית</div>
                         <input value={editInvoice.invoiceNum || ""} onChange={e => setEditInvoice(p => ({ ...p, invoiceNum: e.target.value }))} style={{ ...inputStyle, width: "100%" }} />
                       </div>
                     </div>
 
                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginBottom: 12 }}>
-                      <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #cbd5e1" }}><Th>פריט</Th><Th>כמות</Th><Th>מחיר ליחידה</Th><Th>סה״כ</Th><Th></Th></tr></thead>
+                      <thead><tr style={{ color: "#5F6B66", borderBottom: "1px solid #CCD6D0" }}><Th>פריט</Th><Th>כמות</Th><Th>מחיר ליחידה</Th><Th>סה״כ</Th><Th></Th></tr></thead>
                       <tbody>
                         {editInvoice.items.map((item, idx) => {
                           const prod = products.find(p => p.id === item.productId);
                           return (
-                            <tr key={item.id} style={{ borderBottom: "1px solid #e2e8f0" }}>
-                              <Td style={{ color: "#1e293b" }}>{prod?.name || "—"}</Td>
+                            <tr key={item.id} style={{ borderBottom: "1px solid #E3E9E5" }}>
+                              <Td style={{ color: "#1F2A26" }}>{prod?.name || "—"}</Td>
                               <Td><input type="number" value={item.qty} onChange={e => setEditInvoice(p => ({ ...p, items: p.items.map((it, i) => i === idx ? { ...it, qty: e.target.value } : it) }))} style={{ ...inputStyle, width: 70, textAlign: "center" }} /></Td>
-                              <Td><input type="number" value={item.price} onChange={e => setEditInvoice(p => ({ ...p, items: p.items.map((it, i) => i === idx ? { ...it, price: e.target.value } : it) }))} style={{ ...inputStyle, width: 90, textAlign: "center", color: "#1e293b" }} /></Td>
-                              <Td style={{ color: "#1e293b" }}>₪{fmt(parseFloat(item.price || 0) * parseFloat(item.qty || 0))}</Td>
-                              <Td><button onClick={() => setEditInvoice(p => ({ ...p, items: p.items.filter((_, i) => i !== idx) }))} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 16 }}>×</button></Td>
+                              <Td><input type="number" value={item.price} onChange={e => setEditInvoice(p => ({ ...p, items: p.items.map((it, i) => i === idx ? { ...it, price: e.target.value } : it) }))} style={{ ...inputStyle, width: 90, textAlign: "center", color: "#1F2A26" }} /></Td>
+                              <Td style={{ color: "#1F2A26" }}>₪{fmt(parseFloat(item.price || 0) * parseFloat(item.qty || 0))}</Td>
+                              <Td><button onClick={() => setEditInvoice(p => ({ ...p, items: p.items.filter((_, i) => i !== idx) }))} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 16 }}>×</button></Td>
                             </tr>
                           );
                         })}
-                        <tr style={{ borderTop: "2px solid #cbd5e1", fontWeight: 700 }}>
-                          <Td colSpan={3} style={{ color: "#64748b" }}>סה״כ</Td>
-                          <Td style={{ color: "#22c55e" }}>₪{fmt(editInvoice.items.reduce((a, i) => a + parseFloat(i.price || 0) * parseFloat(i.qty || 0), 0))}</Td>
+                        <tr style={{ borderTop: "2px solid #CCD6D0", fontWeight: 700 }}>
+                          <Td colSpan={3} style={{ color: "#5F6B66" }}>סה״כ</Td>
+                          <Td style={{ color: "#2E9E6B" }}>₪{fmt(editInvoice.items.reduce((a, i) => a + parseFloat(i.price || 0) * parseFloat(i.qty || 0), 0))}</Td>
                           <Td></Td>
                         </tr>
                       </tbody>
@@ -1769,8 +1692,8 @@ ${JSON.stringify(suppliersList, null, 2)}
                         const total = editInvoice.items.reduce((a, i) => a + parseFloat(i.price || 0) * parseFloat(i.qty || 0), 0);
                         setInvoices(p => p.map(i => i.id === editInvoice.id ? { ...editInvoice, total } : i));
                         setEditInvoice(null);
-                      }} style={{ background: "#22c55e" }}>💾 שמור שינויים</Btn>
-                      <Btn onClick={() => setEditInvoice(null)} style={{ background: "#94a3b8" }}>✕ ביטול</Btn>
+                      }} style={{ background: "#2E9E6B" }}>💾 שמור שינויים</Btn>
+                      <Btn onClick={() => setEditInvoice(null)} style={{ background: "#93A09A" }}>✕ ביטול</Btn>
                     </div>
                   </div>
                 )}
@@ -1783,57 +1706,12 @@ ${JSON.stringify(suppliersList, null, 2)}
   );
 }
 
-function Sales({ sales, setSales, valuSettings = {} }) {
+function Sales({ sales, setSales }) {
   const [form, setForm] = useState({ date: today(), kupa: "", wolt: "" });
   const [editId, setEditId] = useState(null);
   const [editVals, setEditVals] = useState({ kupa: "", wolt: "" });
-  const [valuImporting, setValuImporting] = useState(false);
-  const [valuError, setValuError] = useState("");
   const [importing, setImporting] = useState(false);
 
-  const importFromValu = async () => {
-    if (!valuSettings.authToken) {
-      return setValuError("❌ נא להגדיר Auth Token בהגדרות → חיבור Valu");
-    }
-    setValuImporting(true);
-    setValuError("");
-    try {
-      const now = new Date();
-      const from = new Date(now.getFullYear(), now.getMonth(), 1).toString();
-      const to = now.toString();
-      const url = `/api/valu?type=sales&auth_token=${encodeURIComponent(valuSettings.authToken)}&session_token=${encodeURIComponent(valuSettings.sessionToken || "")}&from_date=${encodeURIComponent(from)}&to_date=${encodeURIComponent(to)}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (!data.success) throw new Error(data.error || "שגיאת ייבוא");
-
-      // Parse Valu sales into our format
-      const byDate = {};
-      for (const sale of data.sales || []) {
-        const date = sale.created_at?.split('T')[0] || sale.date;
-        if (!date) continue;
-        if (!byDate[date]) byDate[date] = { kupa: 0, wolt: 0 };
-        const amount = parseFloat(sale.total || sale.amount || 0);
-        const channel = (sale.channel || sale.source || "").toLowerCase();
-        if (channel.includes('wolt')) byDate[date].wolt += amount;
-        else byDate[date].kupa += amount;
-      }
-
-      let added = 0, updated = 0;
-      setSales(prev => {
-        let updated_sales = [...prev];
-        for (const [date, vals] of Object.entries(byDate)) {
-          const idx = updated_sales.findIndex(s => s.date === date);
-          if (idx >= 0) { updated_sales[idx] = { ...updated_sales[idx], kupa: String(Math.round(vals.kupa*100)/100), wolt: String(Math.round(vals.wolt*100)/100) }; updated++; }
-          else { updated_sales.push({ id: Date.now().toString() + Math.random(), date, kupa: String(Math.round(vals.kupa*100)/100), wolt: String(Math.round(vals.wolt*100)/100) }); added++; }
-        }
-        return updated_sales;
-      });
-      alert(`✅ יובאו מ-Valu: ${added} ימים חדשים, ${updated} עודכנו`);
-    } catch(e) {
-      setValuError("❌ " + e.message);
-    }
-    setValuImporting(false);
-  };
   const [importPreview, setImportPreview] = useState(null);
   const [importError, setImportError] = useState("");
 
@@ -2007,73 +1885,65 @@ function Sales({ sales, setSales, valuSettings = {} }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       {/* Month selector */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
-        <span style={{ fontSize: 13, color: "#64748b" }}>📅 חודש:</span>
-        <input type="month" value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)} style={{ ...inputStyle, width: "auto" }} />
-        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: "#cc0000", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
-        {selectedMonth !== currentMonth && <span style={{ fontSize: 11, color: "#f59e0b", fontWeight: 600 }}>מציג {selectedMonth}</span>}
+      <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #E3E9E5", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
+        <span style={{ fontSize: 13, color: "#5F6B66" }}>📅 חודש:</span>
+        <MonthPicker value={selectedMonth} onChange={setSelectedMonth} />
+        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: "#23805A", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
+        {selectedMonth !== currentMonth && <span style={{ fontSize: 11, color: "#B8862B", fontWeight: 600 }}>מציג {selectedMonth}</span>}
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 16 }}>
         <KpiCard label="🖥️ קופה (Caspit) — חודש נוכחי" value={`₪${fmt(totalKupa)}`}
-          sub={<span>מזה: תפריט <strong style={{color:"#475569"}}>₪{fmt(totalTaprit)}</strong> | משלוחה <strong style={{color:"#f87171"}}>₪{fmt(totalMishlocha)}</strong></span>}
-          accent="#0284c7" raw />
-        <KpiCard label="📱 Wolt — חודש נוכחי" value={`₪${fmt(totalWolt)}`} sub="הזמנות אונליין" accent="#64748b" />
+          sub={<span>מזה: תפריט <strong style={{color:"#46524D"}}>₪{fmt(totalTaprit)}</strong> | משלוחה <strong style={{color:"#D9645C"}}>₪{fmt(totalMishlocha)}</strong></span>}
+          accent="#4F7FBF" raw />
+        <KpiCard label="📱 Wolt — חודש נוכחי" value={`₪${fmt(totalWolt)}`} sub="הזמנות אונליין" accent="#5F6B66" />
       </div>
-      <div style={{ background: "linear-gradient(135deg, #fff1f1, #fff8f8)", border: "1px solid #cc0000", borderRadius: 10, padding: "12px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-        <span style={{ color: "#64748b", fontSize: 13 }}>סה״כ מכירות החודש ({monthSales.length} ימים)</span>
-        <span style={{ color: "#22c55e", fontWeight: 900, fontSize: 22 }}>₪{fmt(totalKupa + totalWolt)}</span>
+      <div style={{ background: "linear-gradient(135deg, #E7F4EC, #F3FAF6)", border: "1px solid #2E9E6B", borderRadius: 10, padding: "12px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+        <span style={{ color: "#5F6B66", fontSize: 13 }}>סה״כ מכירות החודש ({monthSales.length} ימים)</span>
+        <span style={{ color: "#2E9E6B", fontWeight: 900, fontSize: 22 }}>₪{fmt(totalKupa + totalWolt)}</span>
       </div>
 
       {/* Import buttons */}
       <Card title="📥 ייבוא נתוני מכירות">
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 8 }}>
-          {/* Valu direct import */}
           <div>
-            <button onClick={importFromValu} disabled={valuImporting} style={{ background: valuImporting ? "#94a3b8" : "linear-gradient(135deg, #1e293b, #334155)", color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontWeight: 700, fontSize: 13, opacity: valuImporting ? 0.7 : 1, fontFamily: "inherit" }}>
-              {valuImporting ? "⏳ מייבא מ-Valu..." : "⚡ ייבוא אוטומטי מ-Valu"}
-            </button>
-            <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>ישירות מהקופה — מכירות החודש</div>
-          </div>
-          <div>
-            <label style={{ background: "#cc0000", color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontWeight: 700, fontSize: 13, opacity: importing ? 0.6 : 1, display: "inline-block" }}>
+            <label style={{ background: "#23805A", color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontWeight: 700, fontSize: 13, opacity: importing ? 0.6 : 1, display: "inline-block" }}>
               {importing ? "⏳ מעבד..." : "🖥️ ייבוא מ-Caspit (Excel)"}
               <input type="file" accept=".xlsx,.xls" style={{ display: "none" }}
                 onChange={e => e.target.files[0] && parseXlsxSales(e.target.files[0])} disabled={importing} />
             </label>
-            <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>דוח מכירות תקופתי — קופה + תעודות משלוח</div>
+            <div style={{ fontSize: 11, color: "#5F6B66", marginTop: 4 }}>דוח מכירות תקופתי — קופה + תעודות משלוח</div>
           </div>
           <div>
-            <label style={{ background: "#7c3aed", color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontWeight: 700, fontSize: 13, opacity: importing ? 0.6 : 1, display: "inline-block" }}>
+            <label style={{ background: "#9A6FB8", color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontWeight: 700, fontSize: 13, opacity: importing ? 0.6 : 1, display: "inline-block" }}>
               {importing ? "⏳ מעבד..." : "📱 ייבוא מ-Wolt (CSV)"}
               <input type="file" accept=".csv" style={{ display: "none" }}
                 onChange={e => e.target.files[0] && parseCsvWolt(e.target.files[0])} disabled={importing} />
             </label>
-            <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>קובץ purchases מ-Wolt — הזמנות delivered בלבד</div>
+            <div style={{ fontSize: 11, color: "#5F6B66", marginTop: 4 }}>קובץ purchases מ-Wolt — הזמנות delivered בלבד</div>
           </div>
         </div>
-        {valuError && <div style={{ color: "#f87171", fontSize: 13, background: "#fff5f5", borderRadius: 8, padding: "8px 12px", marginBottom: 8 }}>{valuError}</div>}
-        {importError && <div style={{ color: "#f87171", fontSize: 13, background: "#fff5f5", borderRadius: 8, padding: "8px 12px" }}>❌ {importError}</div>}
+        {importError && <div style={{ color: "#D9645C", fontSize: 13, background: "#FBECEA", borderRadius: 8, padding: "8px 12px" }}>❌ {importError}</div>}
         {importPreview && (
           <div style={{ marginTop: 14 }}>
             {importPreview.type === "caspit" ? (
               <>
-                <div style={{ fontSize: 13, color: "#64748b", marginBottom: 8 }}>
-                  📊 Caspit — <strong style={{ color: "#1e293b" }}>{importPreview.rows.length} ימים</strong> |
-                  סה״כ קופה: <strong style={{ color: "#22c55e" }}>₪{fmt(importPreview.rows.reduce((a,r) => a+parseFloat(r.kupa||0),0))}</strong> |
-                  תפריט: <strong style={{ color: "#1e293b" }}>₪{fmt(importPreview.rows.reduce((a,r) => a+parseFloat(r.taprit||0),0))}</strong> |
-                  משלוחה: <strong style={{ color: "#f87171" }}>₪{fmt(importPreview.rows.reduce((a,r) => a+parseFloat(r.mishlocha||0),0))}</strong>
+                <div style={{ fontSize: 13, color: "#5F6B66", marginBottom: 8 }}>
+                  📊 Caspit — <strong style={{ color: "#1F2A26" }}>{importPreview.rows.length} ימים</strong> |
+                  סה״כ קופה: <strong style={{ color: "#2E9E6B" }}>₪{fmt(importPreview.rows.reduce((a,r) => a+parseFloat(r.kupa||0),0))}</strong> |
+                  תפריט: <strong style={{ color: "#1F2A26" }}>₪{fmt(importPreview.rows.reduce((a,r) => a+parseFloat(r.taprit||0),0))}</strong> |
+                  משלוחה: <strong style={{ color: "#D9645C" }}>₪{fmt(importPreview.rows.reduce((a,r) => a+parseFloat(r.mishlocha||0),0))}</strong>
                 </div>
-                <div style={{ maxHeight: 200, overflowY: "auto", marginBottom: 12, border: "1px solid #e2e8f0", borderRadius: 8 }}>
+                <div style={{ maxHeight: 200, overflowY: "auto", marginBottom: 12, border: "1px solid #E3E9E5", borderRadius: 8 }}>
                   <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
-                    <thead><tr style={{ background: "#f1f5f9" }}><Th>תאריך</Th><Th>סה״כ קופה</Th><Th>מזה: תפריט</Th><Th>מזה: משלוחה</Th></tr></thead>
+                    <thead><tr style={{ background: "#F1F6F3" }}><Th>תאריך</Th><Th>סה״כ קופה</Th><Th>מזה: תפריט</Th><Th>מזה: משלוחה</Th></tr></thead>
                     <tbody>
                       {importPreview.rows.map(r => (
-                        <tr key={r.date} style={{ borderBottom: "1px solid #e2e8f0" }}>
-                          <Td style={{ color: "#64748b" }}>{r.date}</Td>
-                          <Td style={{ color: "#22c55e", fontWeight: 700 }}>₪{fmt(r.kupa)}</Td>
-                          <Td style={{ color: "#1e293b" }}>{parseFloat(r.taprit||0)>0 ? `₪${fmt(r.taprit)}` : "—"}</Td>
-                          <Td style={{ color: "#f87171" }}>{parseFloat(r.mishlocha||0)>0 ? `₪${fmt(r.mishlocha)}` : "—"}</Td>
+                        <tr key={r.date} style={{ borderBottom: "1px solid #E3E9E5" }}>
+                          <Td style={{ color: "#5F6B66" }}>{r.date}</Td>
+                          <Td style={{ color: "#2E9E6B", fontWeight: 700 }}>₪{fmt(r.kupa)}</Td>
+                          <Td style={{ color: "#1F2A26" }}>{parseFloat(r.taprit||0)>0 ? `₪${fmt(r.taprit)}` : "—"}</Td>
+                          <Td style={{ color: "#D9645C" }}>{parseFloat(r.mishlocha||0)>0 ? `₪${fmt(r.mishlocha)}` : "—"}</Td>
                         </tr>
                       ))}
                     </tbody>
@@ -2082,18 +1952,18 @@ function Sales({ sales, setSales, valuSettings = {} }) {
               </>
             ) : (
               <>
-                <div style={{ fontSize: 13, color: "#64748b", marginBottom: 8 }}>
-                  📱 Wolt — <strong style={{ color: "#1e293b" }}>{importPreview.rows.length} ימים</strong> |
-                  סה״כ: <strong style={{ color: "#1e293b" }}>₪{fmt(importPreview.rows.reduce((a,r) => a+parseFloat(r.wolt||0),0))}</strong>
+                <div style={{ fontSize: 13, color: "#5F6B66", marginBottom: 8 }}>
+                  📱 Wolt — <strong style={{ color: "#1F2A26" }}>{importPreview.rows.length} ימים</strong> |
+                  סה״כ: <strong style={{ color: "#1F2A26" }}>₪{fmt(importPreview.rows.reduce((a,r) => a+parseFloat(r.wolt||0),0))}</strong>
                 </div>
-                <div style={{ maxHeight: 200, overflowY: "auto", marginBottom: 12, border: "1px solid #e2e8f0", borderRadius: 8 }}>
+                <div style={{ maxHeight: 200, overflowY: "auto", marginBottom: 12, border: "1px solid #E3E9E5", borderRadius: 8 }}>
                   <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
-                    <thead><tr style={{ background: "#f1f5f9" }}><Th>תאריך</Th><Th>וולט ₪</Th></tr></thead>
+                    <thead><tr style={{ background: "#F1F6F3" }}><Th>תאריך</Th><Th>וולט ₪</Th></tr></thead>
                     <tbody>
                       {importPreview.rows.map(r => (
-                        <tr key={r.date} style={{ borderBottom: "1px solid #e2e8f0" }}>
-                          <Td style={{ color: "#64748b" }}>{r.date}</Td>
-                          <Td style={{ color: "#1e293b", fontWeight: 700 }}>₪{fmt(r.wolt)}</Td>
+                        <tr key={r.date} style={{ borderBottom: "1px solid #E3E9E5" }}>
+                          <Td style={{ color: "#5F6B66" }}>{r.date}</Td>
+                          <Td style={{ color: "#1F2A26", fontWeight: 700 }}>₪{fmt(r.wolt)}</Td>
                         </tr>
                       ))}
                     </tbody>
@@ -2102,8 +1972,8 @@ function Sales({ sales, setSales, valuSettings = {} }) {
               </>
             )}
             <div style={{ display: "flex", gap: 10 }}>
-              <Btn onClick={confirmImport} style={{ background: "#22c55e" }}>✅ אשר וייבא</Btn>
-              <Btn onClick={() => setImportPreview(null)} style={{ background: "#94a3b8" }}>✕ ביטול</Btn>
+              <Btn onClick={confirmImport} style={{ background: "#2E9E6B" }}>✅ אשר וייבא</Btn>
+              <Btn onClick={() => setImportPreview(null)} style={{ background: "#93A09A" }}>✕ ביטול</Btn>
             </div>
           </div>
         )}
@@ -2112,15 +1982,15 @@ function Sales({ sales, setSales, valuSettings = {} }) {
       <Card title="הכנסת מכירות יומיות">
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div>
-            <label style={{ fontSize: 12, color: "#64748b", display: "block", marginBottom: 4 }}>תאריך</label>
+            <label style={{ fontSize: 12, color: "#5F6B66", display: "block", marginBottom: 4 }}>תאריך</label>
             <input type="date" value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))} style={{ ...inputStyle, minWidth: 160 }} />
           </div>
           <div>
-            <label style={{ fontSize: 12, color: "#64748b", display: "block", marginBottom: 4 }}>🖥️ קופה (₪)</label>
+            <label style={{ fontSize: 12, color: "#5F6B66", display: "block", marginBottom: 4 }}>🖥️ קופה (₪)</label>
             <input value={form.kupa} onChange={(e) => setForm((f) => ({ ...f, kupa: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && addSale()} placeholder="0" type="number" style={{ ...inputStyle, minWidth: 120 }} />
           </div>
           <div>
-            <label style={{ fontSize: 12, color: "#64748b", display: "block", marginBottom: 4 }}>📱 וולט (₪)</label>
+            <label style={{ fontSize: 12, color: "#5F6B66", display: "block", marginBottom: 4 }}>📱 וולט (₪)</label>
             <input value={form.wolt} onChange={(e) => setForm((f) => ({ ...f, wolt: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && addSale()} placeholder="0" type="number" style={{ ...inputStyle, minWidth: 120 }} />
           </div>
           <Btn onClick={addSale}>💾 שמור</Btn>
@@ -2128,7 +1998,7 @@ function Sales({ sales, setSales, valuSettings = {} }) {
       </Card>
 
       <Card title="מכירות חודש נוכחי">
-        {monthSales.length === 0 && <div style={{ color: "#64748b", fontSize: 13 }}>אין נתוני מכירות לחודש זה</div>}
+        {monthSales.length === 0 && <div style={{ color: "#5F6B66", fontSize: 13 }}>אין נתוני מכירות לחודש זה</div>}
         {monthSales.length > 0 && (() => {
           const sorted = [...monthSales].sort((a, b) => b.date?.localeCompare(a.date));
           const totals = sorted.map(s => (parseFloat(s.kupa) || 0) + (parseFloat(s.wolt) || 0));
@@ -2136,10 +2006,10 @@ function Sales({ sales, setSales, valuSettings = {} }) {
           const minTotal = Math.min(...totals.filter(t => t > 0));
           const avgTotal = totals.reduce((a,b) => a+b, 0) / totals.length;
           const DAY_NAMES = ["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
-          const DAY_COLORS = { "א׳":"#0284c7","ב׳":"#7c3aed","ג׳":"#dc2626","ד׳":"#d97706","ה׳":"#16a34a","ו׳":"#94a3b8","ש׳":"#94a3b8" };
+          const DAY_COLORS = { "א׳":"#4F7FBF","ב׳":"#9A6FB8","ג׳":"#C9524A","ד׳":"#A87721","ה׳":"#2E9E6B","ו׳":"#93A09A","ש׳":"#93A09A" };
           return (
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-              <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #cbd5e1" }}>
+              <thead><tr style={{ color: "#5F6B66", borderBottom: "1px solid #CCD6D0" }}>
                 <Th>יום</Th><Th>תאריך</Th><Th>קופה</Th><Th>וולט</Th><Th>סה״כ יומי</Th><Th>מגמה</Th><Th></Th>
               </tr></thead>
               <tbody>
@@ -2150,13 +2020,13 @@ function Sales({ sales, setSales, valuSettings = {} }) {
                   const isStrong = total >= maxTotal * 0.85;
                   const isWeak = total > 0 && total <= minTotal * 1.15;
                   const barPct = maxTotal > 0 ? (total / maxTotal * 100) : 0;
-                  const barColor = isStrong ? "#22c55e" : isWeak ? "#ef4444" : "#f59e0b";
+                  const barColor = isStrong ? "#2E9E6B" : isWeak ? "#D9645C" : "#B8862B";
                   return (
-                    <tr key={s.id} style={{ borderBottom: "1px solid #e2e8f0", background: editId === s.id ? "#fff1f1" : "transparent" }}>
+                    <tr key={s.id} style={{ borderBottom: "1px solid #E3E9E5", background: editId === s.id ? "#E7F4EC" : "transparent" }}>
                       <Td>
                         <span style={{ background: dayColor, color: "#fff", borderRadius: 6, padding: "2px 8px", fontWeight: 800, fontSize: 12 }}>{dayName}</span>
                       </Td>
-                      <Td style={{ color: "#64748b" }}>{s.date}</Td>
+                      <Td style={{ color: "#5F6B66" }}>{s.date}</Td>
                       {editId === s.id ? (
                         <>
                           <Td><input type="number" value={editVals.kupa} onChange={(e) => setEditVals((v) => ({ ...v, kupa: e.target.value }))} style={{ ...inputStyle, width: 110 }} autoFocus /></Td>
@@ -2164,42 +2034,42 @@ function Sales({ sales, setSales, valuSettings = {} }) {
                           <Td style={{ fontWeight: 700 }}>₪{fmt((parseFloat(editVals.kupa) || 0) + (parseFloat(editVals.wolt) || 0))}</Td>
                           <Td></Td>
                           <Td><div style={{ display: "flex", gap: 6 }}>
-                            <button onClick={() => saveEdit(s.id)} style={{ background: "#22c55e", color: "#fff", border: "none", borderRadius: 5, padding: "4px 10px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>שמור</button>
-                            <button onClick={() => setEditId(null)} style={{ background: "#cbd5e1", color: "#64748b", border: "none", borderRadius: 5, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>ביטול</button>
+                            <button onClick={() => saveEdit(s.id)} style={{ background: "#2E9E6B", color: "#fff", border: "none", borderRadius: 5, padding: "4px 10px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>שמור</button>
+                            <button onClick={() => setEditId(null)} style={{ background: "#CCD6D0", color: "#5F6B66", border: "none", borderRadius: 5, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>ביטול</button>
                           </div></Td>
                         </>
                       ) : (
                         <>
-                          <Td style={{ color: "#64748b" }}>₪{fmt(s.kupa || 0)}</Td>
-                          <Td style={{ color: "#64748b" }}>₪{fmt(s.wolt || 0)}</Td>
-                          <Td style={{ fontWeight: 800, color: isStrong ? "#16a34a" : isWeak ? "#dc2626" : "#1e293b" }}>
+                          <Td style={{ color: "#5F6B66" }}>₪{fmt(s.kupa || 0)}</Td>
+                          <Td style={{ color: "#5F6B66" }}>₪{fmt(s.wolt || 0)}</Td>
+                          <Td style={{ fontWeight: 800, color: isStrong ? "#2E9E6B" : isWeak ? "#C9524A" : "#1F2A26" }}>
                             ₪{fmt(total)}
                             {isStrong && <span style={{ fontSize: 10, marginRight: 4 }}>🔥</span>}
                             {isWeak && total > 0 && <span style={{ fontSize: 10, marginRight: 4 }}>❄️</span>}
                           </Td>
                           <Td>
                             <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 100 }}>
-                              <div style={{ flex: 1, background: "#f1f5f9", borderRadius: 4, height: 8, overflow: "hidden" }}>
+                              <div style={{ flex: 1, background: "#F1F6F3", borderRadius: 4, height: 8, overflow: "hidden" }}>
                                 <div style={{ width: `${barPct}%`, height: "100%", background: barColor, borderRadius: 4, transition: "width 0.3s" }} />
                               </div>
-                              <span style={{ fontSize: 10, color: "#94a3b8", minWidth: 30 }}>{barPct.toFixed(0)}%</span>
+                              <span style={{ fontSize: 10, color: "#93A09A", minWidth: 30 }}>{barPct.toFixed(0)}%</span>
                             </div>
                           </Td>
                           <Td><div style={{ display: "flex", gap: 8 }}>
-                            <button onClick={() => startEdit(s)} style={{ background: "none", border: "none", color: "#cc0000", cursor: "pointer", fontSize: 14 }}>✏️</button>
-                            <button onClick={() => setSales((p) => p.filter((i) => i.id !== s.id))} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 14 }}>×</button>
+                            <button onClick={() => startEdit(s)} style={{ background: "none", border: "none", color: "#2E9E6B", cursor: "pointer", fontSize: 14 }}>✏️</button>
+                            <button onClick={() => setSales((p) => p.filter((i) => i.id !== s.id))} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 14 }}>×</button>
                           </div></Td>
                         </>
                       )}
                     </tr>
                   );
                 })}
-                <tr style={{ borderTop: "2px solid #cbd5e1", fontWeight: 700, background: "#f8fafc" }}>
-                  <Td colSpan={2} style={{ color: "#64748b" }}>סה״כ חודש</Td>
-                  <Td style={{ color: "#0284c7" }}>₪{fmt(totalKupa)}</Td>
-                  <Td style={{ color: "#7c3aed" }}>₪{fmt(totalWolt)}</Td>
-                  <Td style={{ color: "#22c55e", fontSize: 15 }}>₪{fmt(totalKupa + totalWolt)}</Td>
-                  <Td colSpan={2} style={{ fontSize: 11, color: "#94a3b8" }}>ממוצע יומי: ₪{fmt(avgTotal)}</Td>
+                <tr style={{ borderTop: "2px solid #CCD6D0", fontWeight: 700, background: "#F8FAF9" }}>
+                  <Td colSpan={2} style={{ color: "#5F6B66" }}>סה״כ חודש</Td>
+                  <Td style={{ color: "#4F7FBF" }}>₪{fmt(totalKupa)}</Td>
+                  <Td style={{ color: "#9A6FB8" }}>₪{fmt(totalWolt)}</Td>
+                  <Td style={{ color: "#2E9E6B", fontSize: 15 }}>₪{fmt(totalKupa + totalWolt)}</Td>
+                  <Td colSpan={2} style={{ fontSize: 11, color: "#93A09A" }}>ממוצע יומי: ₪{fmt(avgTotal)}</Td>
                 </tr>
               </tbody>
             </table>
@@ -2233,11 +2103,11 @@ function Employees({ employees, setEmployees }) {
       <Card title="הוספת עובד חדש">
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div style={{ flex: 3 }}>
-            <label style={{ fontSize: 12, color: "#64748b", display: "block", marginBottom: 4 }}>שם עובד</label>
+            <label style={{ fontSize: 12, color: "#5F6B66", display: "block", marginBottom: 4 }}>שם עובד</label>
             <input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && addEmployee()} placeholder="שם מלא" style={inputStyle} />
           </div>
           <div style={{ flex: 2 }}>
-            <label style={{ fontSize: 12, color: "#64748b", display: "block", marginBottom: 4 }}>סוג</label>
+            <label style={{ fontSize: 12, color: "#5F6B66", display: "block", marginBottom: 4 }}>סוג</label>
             <select value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} style={inputStyle}>
               <option value="hourly">👷 שכיר שעתי</option>
               <option value="franchise">🤝 זכיין/חשבונית</option>
@@ -2245,12 +2115,12 @@ function Employees({ employees, setEmployees }) {
           </div>
           {form.type === "hourly" ? (
             <div style={{ flex: 2 }}>
-              <label style={{ fontSize: 12, color: "#64748b", display: "block", marginBottom: 4 }}>₪ לשעה</label>
+              <label style={{ fontSize: 12, color: "#5F6B66", display: "block", marginBottom: 4 }}>₪ לשעה</label>
               <input value={form.hourlyRate} onChange={(e) => setForm((f) => ({ ...f, hourlyRate: e.target.value }))} placeholder="45" type="number" style={inputStyle} />
             </div>
           ) : (
             <div style={{ flex: 2 }}>
-              <label style={{ fontSize: 12, color: "#64748b", display: "block", marginBottom: 4 }}>₪ לחודש (לפני מע"מ)</label>
+              <label style={{ fontSize: 12, color: "#5F6B66", display: "block", marginBottom: 4 }}>₪ לחודש (לפני מע"מ)</label>
               <input value={form.monthlyFee || ""} onChange={(e) => setForm((f) => ({ ...f, monthlyFee: e.target.value }))} placeholder="9000" type="number" style={inputStyle} />
             </div>
           )}
@@ -2259,12 +2129,12 @@ function Employees({ employees, setEmployees }) {
       </Card>
 
       <Card title="רשימת עובדים">
-        {employees.length === 0 && <div style={{ color: "#64748b", fontSize: 13 }}>אין עובדים עדיין</div>}
+        {employees.length === 0 && <div style={{ color: "#5F6B66", fontSize: 13 }}>אין עובדים עדיין</div>}
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-          {employees.length > 0 && <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #cbd5e1" }}><Th>שם עובד</Th><Th>סוג</Th><Th>תעריף</Th><Th></Th></tr></thead>}
+          {employees.length > 0 && <thead><tr style={{ color: "#5F6B66", borderBottom: "1px solid #CCD6D0" }}><Th>שם עובד</Th><Th>סוג</Th><Th>תעריף</Th><Th></Th></tr></thead>}
           <tbody>
             {employees.map((e) => (
-              <tr key={e.id} style={{ borderBottom: "1px solid #e2e8f0", background: editId === e.id ? "#fff1f1" : "transparent" }}>
+              <tr key={e.id} style={{ borderBottom: "1px solid #E3E9E5", background: editId === e.id ? "#E7F4EC" : "transparent" }}>
                 {editId === e.id ? (
                   <>
                     <Td><input value={editVals.name} onChange={(ev) => setEditVals((v) => ({ ...v, name: ev.target.value }))} style={{ ...inputStyle, width: "100%" }} autoFocus /></Td>
@@ -2282,22 +2152,22 @@ function Employees({ employees, setEmployees }) {
                     </Td>
                     <Td>
                       <div style={{ display: "flex", gap: 6 }}>
-                        <button onClick={() => saveEdit(e.id)} style={{ background: "#22c55e", color: "#fff", border: "none", borderRadius: 5, padding: "4px 10px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>שמור</button>
-                        <button onClick={() => setEditId(null)} style={{ background: "#cbd5e1", color: "#64748b", border: "none", borderRadius: 5, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>ביטול</button>
+                        <button onClick={() => saveEdit(e.id)} style={{ background: "#2E9E6B", color: "#fff", border: "none", borderRadius: 5, padding: "4px 10px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>שמור</button>
+                        <button onClick={() => setEditId(null)} style={{ background: "#CCD6D0", color: "#5F6B66", border: "none", borderRadius: 5, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>ביטול</button>
                       </div>
                     </Td>
                   </>
                 ) : (
                   <>
                     <Td style={{ fontWeight: 600 }}>{e.name}</Td>
-                    <Td><span style={{ fontSize: 11, background: e.type === "franchise" ? "#f0fdf4" : "#fff7ed", color: e.type === "franchise" ? "#16a34a" : "#fb923c", borderRadius: 6, padding: "2px 8px", fontWeight: 700 }}>{e.type === "franchise" ? "🤝 זכיין" : "👷 שעתי"}</span></Td>
-                    <Td style={{ color: e.type === "franchise" ? "#16a34a" : "#fb923c", fontWeight: 700 }}>{e.type === "franchise" ? `₪${fmt(e.monthlyFee || 0)}/חודש` : `₪${fmt(e.hourlyRate)}/שעה`}</Td>
+                    <Td><span style={{ fontSize: 11, background: e.type === "franchise" ? "#E7F4EC" : "#FBF1E8", color: e.type === "franchise" ? "#2E9E6B" : "#E08A4F", borderRadius: 6, padding: "2px 8px", fontWeight: 700 }}>{e.type === "franchise" ? "🤝 זכיין" : "👷 שעתי"}</span></Td>
+                    <Td style={{ color: e.type === "franchise" ? "#2E9E6B" : "#E08A4F", fontWeight: 700 }}>{e.type === "franchise" ? `₪${fmt(e.monthlyFee || 0)}/חודש` : `₪${fmt(e.hourlyRate)}/שעה`}</Td>
                     <Td>
                       <div style={{ display: "flex", gap: 8 }}>
                         <button onClick={() => { setEditId(e.id); setEditVals({ name: e.name, type: e.type || "hourly", hourlyRate: String(e.hourlyRate || ""), monthlyFee: String(e.monthlyFee || "") }); }}
-                          style={{ background: "none", border: "none", color: "#cc0000", cursor: "pointer", fontSize: 14 }}>✏️</button>
+                          style={{ background: "none", border: "none", color: "#2E9E6B", cursor: "pointer", fontSize: 14 }}>✏️</button>
                         <button onClick={() => setEmployees((p) => p.filter((x) => x.id !== e.id))}
-                          style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 16 }}>×</button>
+                          style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 16 }}>×</button>
                       </div>
                     </Td>
                   </>
@@ -2503,7 +2373,7 @@ function Hours({ hours, setHours, employees, setEmployees, sales, settings }) {
       {/* Section switcher */}
       <div style={{ display: "flex", gap: 8 }}>
         {[["hours","⏱️ שעות"],["employees","👷 עובדים"]].map(([id, label]) => (
-          <button key={id} onClick={() => setActiveSection(id)} style={{ padding: "8px 20px", borderRadius: 8, border: "none", cursor: "pointer", fontWeight: 700, fontSize: 13, fontFamily: "inherit", background: activeSection === id ? "#cc0000" : "#ffffff", color: activeSection === id ? "#fff" : "#475569", boxShadow: activeSection === id ? "0 2px 8px rgba(204,0,0,0.25)" : "0 1px 3px rgba(0,0,0,0.08)" }}>{label}</button>
+          <button key={id} onClick={() => setActiveSection(id)} style={{ padding: "8px 20px", borderRadius: 8, border: "none", cursor: "pointer", fontWeight: 700, fontSize: 13, fontFamily: "inherit", background: activeSection === id ? "#2E9E6B" : "#ffffff", color: activeSection === id ? "#fff" : "#46524D", boxShadow: activeSection === id ? "0 2px 8px rgba(204,0,0,0.25)" : "0 1px 3px rgba(0,0,0,0.08)" }}>{label}</button>
         ))}
       </div>
 
@@ -2513,11 +2383,11 @@ function Hours({ hours, setHours, employees, setEmployees, sales, settings }) {
           <Card title="הוספת עובד חדש">
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
               <div style={{ flex: 3 }}>
-                <label style={{ fontSize: 12, color: "#64748b", display: "block", marginBottom: 4 }}>שם עובד</label>
+                <label style={{ fontSize: 12, color: "#5F6B66", display: "block", marginBottom: 4 }}>שם עובד</label>
                 <input value={empForm.name} onChange={e => setEmpForm(f => ({ ...f, name: e.target.value }))} placeholder="שם מלא" style={inputStyle} />
               </div>
               <div style={{ flex: 2 }}>
-                <label style={{ fontSize: 12, color: "#64748b", display: "block", marginBottom: 4 }}>סוג</label>
+                <label style={{ fontSize: 12, color: "#5F6B66", display: "block", marginBottom: 4 }}>סוג</label>
                 <select value={empForm.type || "hourly"} onChange={e => setEmpForm(f => ({ ...f, type: e.target.value }))} style={inputStyle}>
                   <option value="hourly">👷 שכיר שעתי</option>
                   <option value="franchise">🤝 זכיין/חשבונית</option>
@@ -2525,12 +2395,12 @@ function Hours({ hours, setHours, employees, setEmployees, sales, settings }) {
               </div>
               {(empForm.type || "hourly") === "hourly" ? (
                 <div style={{ flex: 2 }}>
-                  <label style={{ fontSize: 12, color: "#64748b", display: "block", marginBottom: 4 }}>₪ לשעה</label>
+                  <label style={{ fontSize: 12, color: "#5F6B66", display: "block", marginBottom: 4 }}>₪ לשעה</label>
                   <input value={empForm.hourlyRate} onChange={e => setEmpForm(f => ({ ...f, hourlyRate: e.target.value }))} placeholder="45" type="number" style={inputStyle} />
                 </div>
               ) : (
                 <div style={{ flex: 2 }}>
-                  <label style={{ fontSize: 12, color: "#64748b", display: "block", marginBottom: 4 }}>₪ לחודש</label>
+                  <label style={{ fontSize: 12, color: "#5F6B66", display: "block", marginBottom: 4 }}>₪ לחודש</label>
                   <input value={empForm.monthlyFee || ""} onChange={e => setEmpForm(f => ({ ...f, monthlyFee: e.target.value }))} placeholder="9000" type="number" style={inputStyle} />
                 </div>
               )}
@@ -2545,12 +2415,12 @@ function Hours({ hours, setHours, employees, setEmployees, sales, settings }) {
             </div>
           </Card>
           <Card title="רשימת עובדים">
-            {employees.length === 0 && <div style={{ color: "#64748b", fontSize: 13 }}>אין עובדים עדיין</div>}
+            {employees.length === 0 && <div style={{ color: "#5F6B66", fontSize: 13 }}>אין עובדים עדיין</div>}
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-              {employees.length > 0 && <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #cbd5e1" }}><Th>שם עובד</Th><Th>סוג</Th><Th>תעריף</Th><Th></Th></tr></thead>}
+              {employees.length > 0 && <thead><tr style={{ color: "#5F6B66", borderBottom: "1px solid #CCD6D0" }}><Th>שם עובד</Th><Th>סוג</Th><Th>תעריף</Th><Th></Th></tr></thead>}
               <tbody>
                 {employees.map(e => (
-                  <tr key={e.id} style={{ borderBottom: "1px solid #e2e8f0", background: empEditId === e.id ? "#fff1f1" : "transparent" }}>
+                  <tr key={e.id} style={{ borderBottom: "1px solid #E3E9E5", background: empEditId === e.id ? "#E7F4EC" : "transparent" }}>
                     {empEditId === e.id ? (
                       <>
                         <Td><input value={empEditVals.name} onChange={ev => setEmpEditVals(v => ({ ...v, name: ev.target.value }))} style={{ ...inputStyle, width: "100%" }} autoFocus /></Td>
@@ -2570,18 +2440,18 @@ function Hours({ hours, setHours, employees, setEmployees, sales, settings }) {
                           <button onClick={() => {
                             setEmployees(p => p.map(x => x.id === e.id ? { ...x, name: empEditVals.name, type: empEditVals.type || "hourly", hourlyRate: parseFloat(empEditVals.hourlyRate) || 0, monthlyFee: parseFloat(empEditVals.monthlyFee) || 0 } : x));
                             setEmpEditId(null);
-                          }} style={{ background: "#22c55e", color: "#fff", border: "none", borderRadius: 5, padding: "4px 10px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>שמור</button>
-                          <button onClick={() => setEmpEditId(null)} style={{ background: "#cbd5e1", color: "#64748b", border: "none", borderRadius: 5, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>ביטול</button>
+                          }} style={{ background: "#2E9E6B", color: "#fff", border: "none", borderRadius: 5, padding: "4px 10px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>שמור</button>
+                          <button onClick={() => setEmpEditId(null)} style={{ background: "#CCD6D0", color: "#5F6B66", border: "none", borderRadius: 5, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>ביטול</button>
                         </div></Td>
                       </>
                     ) : (
                       <>
                         <Td style={{ fontWeight: 600 }}>{e.name}</Td>
-                        <Td><span style={{ fontSize: 11, background: e.type === "franchise" ? "#f0fdf4" : "#fff7ed", color: e.type === "franchise" ? "#16a34a" : "#fb923c", borderRadius: 6, padding: "2px 8px", fontWeight: 700 }}>{e.type === "franchise" ? "🤝 זכיין" : "👷 שעתי"}</span></Td>
-                        <Td style={{ color: e.type === "franchise" ? "#16a34a" : "#fb923c", fontWeight: 700 }}>{e.type === "franchise" ? `₪${fmt(e.monthlyFee || 0)}/חודש` : `₪${fmt(e.hourlyRate)}/שעה`}</Td>
+                        <Td><span style={{ fontSize: 11, background: e.type === "franchise" ? "#E7F4EC" : "#FBF1E8", color: e.type === "franchise" ? "#2E9E6B" : "#E08A4F", borderRadius: 6, padding: "2px 8px", fontWeight: 700 }}>{e.type === "franchise" ? "🤝 זכיין" : "👷 שעתי"}</span></Td>
+                        <Td style={{ color: e.type === "franchise" ? "#2E9E6B" : "#E08A4F", fontWeight: 700 }}>{e.type === "franchise" ? `₪${fmt(e.monthlyFee || 0)}/חודש` : `₪${fmt(e.hourlyRate)}/שעה`}</Td>
                         <Td><div style={{ display: "flex", gap: 8 }}>
-                          <button onClick={() => { setEmpEditId(e.id); setEmpEditVals({ name: e.name, type: e.type || "hourly", hourlyRate: String(e.hourlyRate || ""), monthlyFee: String(e.monthlyFee || "") }); }} style={{ background: "none", border: "none", color: "#64748b", cursor: "pointer", fontSize: 14 }}>✏️</button>
-                          <button onClick={() => setEmployees(p => p.filter(x => x.id !== e.id))} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 16 }}>×</button>
+                          <button onClick={() => { setEmpEditId(e.id); setEmpEditVals({ name: e.name, type: e.type || "hourly", hourlyRate: String(e.hourlyRate || ""), monthlyFee: String(e.monthlyFee || "") }); }} style={{ background: "none", border: "none", color: "#5F6B66", cursor: "pointer", fontSize: 14 }}>✏️</button>
+                          <button onClick={() => setEmployees(p => p.filter(x => x.id !== e.id))} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 16 }}>×</button>
                         </div></Td>
                       </>
                     )}
@@ -2595,53 +2465,53 @@ function Hours({ hours, setHours, employees, setEmployees, sales, settings }) {
 
       {/* Hours section */}
       {/* Month selector */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
-        <span style={{ fontSize: 13, color: "#64748b" }}>📅 חודש:</span>
-        <input type="month" value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)} style={{ ...inputStyle, width: "auto" }} />
-        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: "#cc0000", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
-        {selectedMonth !== currentMonth && <span style={{ fontSize: 11, color: "#f59e0b", fontWeight: 600 }}>מציג {selectedMonth}</span>}
+      <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #E3E9E5", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
+        <span style={{ fontSize: 13, color: "#5F6B66" }}>📅 חודש:</span>
+        <MonthPicker value={selectedMonth} onChange={setSelectedMonth} />
+        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: "#23805A", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
+        {selectedMonth !== currentMonth && <span style={{ fontSize: 11, color: "#B8862B", fontWeight: 600 }}>מציג {selectedMonth}</span>}
       </div>
 
       {activeSection === "hours" && (<>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14 }}>
-        <KpiCard label="שעות החודש" value={totalLaborHours.toFixed(1)} accent="#fb923c" sub={`${Object.keys(byDate).length} ימים`} />
-        <KpiCard label="עלות עבודה" value={`₪${fmt(totalLaborCost)}`} accent="#f472b6" sub="החודש הנוכחי" />
-        <KpiCard label="לייבור קוסט" value={<StatusBadge value={laborPct} settings={lcSettings} />} accent="#fb923c" raw />
+        <KpiCard label="שעות החודש" value={totalLaborHours.toFixed(1)} accent="#E08A4F" sub={`${Object.keys(byDate).length} ימים`} />
+        <KpiCard label="עלות עבודה" value={`₪${fmt(totalLaborCost)}`} accent="#9A6FB8" sub="החודש הנוכחי" />
+        <KpiCard label="לייבור קוסט" value={<StatusBadge value={laborPct} settings={lcSettings} />} accent="#E08A4F" raw />
       </div>
 
       <Card title="הכנסת שעות יומיות">
         {employees.length === 0
-          ? <div style={{ color: "#64748b", fontSize: 13 }}>יש להוסיף עובדים קודם — לחץ על כפתור <strong>👷 עובדים</strong> למעלה</div>
+          ? <div style={{ color: "#5F6B66", fontSize: 13 }}>יש להוסיף עובדים קודם — לחץ על כפתור <strong>👷 עובדים</strong> למעלה</div>
           : (
             <>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end", marginBottom: 12 }}>
               <div>
-                <label style={{ fontSize: 12, color: "#64748b", display: "block", marginBottom: 4 }}>תאריך</label>
+                <label style={{ fontSize: 12, color: "#5F6B66", display: "block", marginBottom: 4 }}>תאריך</label>
                 <input type="date" value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))} style={{ ...inputStyle, minWidth: 155 }} />
               </div>
               <div style={{ flex: 2 }}>
-                <label style={{ fontSize: 12, color: "#64748b", display: "block", marginBottom: 4 }}>עובד</label>
+                <label style={{ fontSize: 12, color: "#5F6B66", display: "block", marginBottom: 4 }}>עובד</label>
                 <select value={form.employeeId} onChange={(e) => setForm((f) => ({ ...f, employeeId: e.target.value }))} style={{ ...inputStyle }}>
                   <option value="">— בחר עובד —</option>
                   {employees.map((e) => <option key={e.id} value={e.id}>{e.name} (₪{fmt(e.hourlyRate)}/שעה)</option>)}
                 </select>
               </div>
               <div>
-                <label style={{ fontSize: 12, color: "#64748b", display: "block", marginBottom: 4 }}>שעות</label>
+                <label style={{ fontSize: 12, color: "#5F6B66", display: "block", marginBottom: 4 }}>שעות</label>
                 <input type="number" value={form.hours} onChange={(e) => setForm((f) => ({ ...f, hours: e.target.value }))}
                   onKeyDown={(e) => e.key === "Enter" && addHours()}
                   placeholder="8" step="0.5" style={{ ...inputStyle, width: 90 }} />
               </div>
               <Btn onClick={addHours}>💾 שמור</Btn>
             </div>
-            <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: 12, display: "flex", alignItems: "center", gap: 10 }}>
-              <label style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "7px 14px", cursor: "pointer", fontSize: 13, color: "#475569", fontWeight: 600 }}>
+            <div style={{ borderTop: "1px solid #E3E9E5", paddingTop: 12, display: "flex", alignItems: "center", gap: 10 }}>
+              <label style={{ background: "#F8FAF9", border: "1px solid #E3E9E5", borderRadius: 8, padding: "7px 14px", cursor: "pointer", fontSize: 13, color: "#46524D", fontWeight: 600 }}>
                 📂 ייבוא מיכפל CSV
                 <input type="file" accept=".csv" style={{ display: "none" }} onChange={e => e.target.files[0] && importMichpal(e.target.files[0])} />
               </label>
-              <span style={{ fontSize: 12, color: "#94a3b8" }}>מייבא שעות אוטומטית מקובץ נוכחות מיכפל</span>
+              <span style={{ fontSize: 12, color: "#93A09A" }}>מייבא שעות אוטומטית מקובץ נוכחות מיכפל</span>
             </div>
-            {importError && <div style={{ marginTop: 8, color: "#ef4444", fontSize: 13 }}>❌ {importError}</div>}
+            {importError && <div style={{ marginTop: 8, color: "#D9645C", fontSize: 13 }}>❌ {importError}</div>}
             </>
           )}
       </Card>
@@ -2650,18 +2520,18 @@ function Hours({ hours, setHours, employees, setEmployees, sales, settings }) {
         <Card title={`📋 תצוגה מקדימה — ${importPreview.length} משמרות`}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginBottom: 12 }}>
             <thead>
-              <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+              <tr style={{ borderBottom: "1px solid #E3E9E5", color: "#5F6B66" }}>
                 <Th>תאריך</Th><Th>עובד (מקובץ)</Th><Th>התאמה במערכת</Th><Th>כניסה</Th><Th>יציאה</Th><Th>שעות</Th>
               </tr>
             </thead>
             <tbody>
               {importPreview.map((row, i) => (
-                <tr key={i} style={{ borderBottom: "1px solid #e2e8f0", background: !row.matched ? "#fffbeb" : "transparent" }}>
+                <tr key={i} style={{ borderBottom: "1px solid #E3E9E5", background: !row.matched ? "#FCF4D9" : "transparent" }}>
                   <Td>{row.date}</Td>
                   <Td style={{ fontWeight: 600 }}>{row.empName}</Td>
                   <Td>
                     {row.matched
-                      ? <span style={{ color: "#22c55e", fontSize: 12 }}>✓ {employees.find(e => e.id === row.employeeId)?.name}</span>
+                      ? <span style={{ color: "#2E9E6B", fontSize: 12 }}>✓ {employees.find(e => e.id === row.employeeId)?.name}</span>
                       : <select
                           style={{ ...inputStyle, fontSize: 12, padding: "4px 8px" }}
                           value={row.employeeId || ""}
@@ -2672,22 +2542,22 @@ function Hours({ hours, setHours, employees, setEmployees, sales, settings }) {
                         </select>
                     }
                   </Td>
-                  <Td style={{ color: "#64748b" }}>{row.entry}</Td>
-                  <Td style={{ color: "#64748b" }}>{row.exit}</Td>
-                  <Td style={{ fontWeight: 700, color: "#fb923c" }}>{row.hours}</Td>
+                  <Td style={{ color: "#5F6B66" }}>{row.entry}</Td>
+                  <Td style={{ color: "#5F6B66" }}>{row.exit}</Td>
+                  <Td style={{ fontWeight: 700, color: "#E08A4F" }}>{row.hours}</Td>
                 </tr>
               ))}
             </tbody>
           </table>
           <div style={{ display: "flex", gap: 10 }}>
-            <Btn onClick={confirmImport} style={{ background: "#22c55e" }}>✅ אשר וייבא</Btn>
-            <Btn onClick={() => setImportPreview(null)} style={{ background: "#94a3b8" }}>✕ בטל</Btn>
+            <Btn onClick={confirmImport} style={{ background: "#2E9E6B" }}>✅ אשר וייבא</Btn>
+            <Btn onClick={() => setImportPreview(null)} style={{ background: "#93A09A" }}>✕ בטל</Btn>
           </div>
         </Card>
       )}
 
       <Card title="שעות חודש נוכחי">
-        {Object.keys(byDate).length === 0 && <div style={{ color: "#64748b", fontSize: 13 }}>אין שעות מוזנות לחודש זה</div>}
+        {Object.keys(byDate).length === 0 && <div style={{ color: "#5F6B66", fontSize: 13 }}>אין שעות מוזנות לחודש זה</div>}
         {Object.entries(byDate).map(([date, entries]) => {
           const dayTotal = entries.reduce((a, h) => a + (parseFloat(h.hours) || 0), 0);
           const dayCost = entries.reduce((a, h) => {
@@ -2697,12 +2567,12 @@ function Hours({ hours, setHours, employees, setEmployees, sales, settings }) {
           return (
             <div key={date} style={{ marginBottom: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-                <span style={{ fontWeight: 700, color: "#64748b", fontSize: 13 }}>{date}</span>
-                <span style={{ fontSize: 12, color: "#64748b" }}>{dayTotal.toFixed(1)} שעות | ₪{fmt(dayCost)}</span>
+                <span style={{ fontWeight: 700, color: "#5F6B66", fontSize: 13 }}>{date}</span>
+                <span style={{ fontSize: 12, color: "#5F6B66" }}>{dayTotal.toFixed(1)} שעות | ₪{fmt(dayCost)}</span>
               </div>
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                 <thead>
-                  <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#94a3b8", fontSize: 11 }}>
+                  <tr style={{ borderBottom: "1px solid #E3E9E5", color: "#93A09A", fontSize: 11 }}>
                     <Th>עובד</Th><Th>▶ כניסה</Th><Th>■ יציאה</Th><Th>שעות</Th><Th>עלות</Th><Th></Th>
                   </tr>
                 </thead>
@@ -2711,41 +2581,41 @@ function Hours({ hours, setHours, employees, setEmployees, sales, settings }) {
                     const emp = employees.find((e) => e.id === h.employeeId);
                     const cost = (parseFloat(h.hours) || 0) * (parseFloat(emp?.hourlyRate) || 0);
                     return (
-                      <tr key={h.id} style={{ borderBottom: "1px solid #e2e8f0", background: editId === h.id ? "#fff1f1" : "transparent" }}>
-                        <Td style={{ color: "#1e293b", fontWeight: 600 }}>{emp?.name || "—"}</Td>
+                      <tr key={h.id} style={{ borderBottom: "1px solid #E3E9E5", background: editId === h.id ? "#E7F4EC" : "transparent" }}>
+                        <Td style={{ color: "#1F2A26", fontWeight: 600 }}>{emp?.name || "—"}</Td>
                         {/* שעות כניסה/יציאה */}
                         <Td>
                           {h.entryTime
-                            ? <span style={{ fontSize: 12, color: "#22c55e", fontWeight: 600 }}>▶ {h.entryTime.slice(0,5)}</span>
-                            : <span style={{ fontSize: 11, color: "#cbd5e1" }}>—</span>}
+                            ? <span style={{ fontSize: 12, color: "#2E9E6B", fontWeight: 600 }}>▶ {h.entryTime.slice(0,5)}</span>
+                            : <span style={{ fontSize: 11, color: "#CCD6D0" }}>—</span>}
                         </Td>
                         <Td>
                           {h.exitTime
-                            ? <span style={{ fontSize: 12, color: "#ef4444", fontWeight: 600 }}>
+                            ? <span style={{ fontSize: 12, color: "#D9645C", fontWeight: 600 }}>
                                 ■ {h.exitTime.slice(0,5)}
-                                {h.exitDate && h.exitDate !== h.date && <span style={{ fontSize: 10, color: "#94a3b8", marginRight: 3 }}>(+1)</span>}
+                                {h.exitDate && h.exitDate !== h.date && <span style={{ fontSize: 10, color: "#93A09A", marginRight: 3 }}>(+1)</span>}
                               </span>
-                            : <span style={{ fontSize: 11, color: "#cbd5e1" }}>—</span>}
+                            : <span style={{ fontSize: 11, color: "#CCD6D0" }}>—</span>}
                         </Td>
                         {editId === h.id ? (
                           <>
                             <Td><input type="number" value={editHours} onChange={(e) => setEditHours(e.target.value)} step="0.5" style={{ ...inputStyle, width: 80 }} autoFocus /></Td>
-                            <Td><span style={{ color: "#fb923c" }}>₪{fmt((parseFloat(editHours) || 0) * (parseFloat(emp?.hourlyRate) || 0))}</span></Td>
+                            <Td><span style={{ color: "#E08A4F" }}>₪{fmt((parseFloat(editHours) || 0) * (parseFloat(emp?.hourlyRate) || 0))}</span></Td>
                             <Td>
                               <div style={{ display: "flex", gap: 6 }}>
-                                <button onClick={() => saveEdit(h.id)} style={{ background: "#22c55e", color: "#fff", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>✓</button>
-                                <button onClick={() => setEditId(null)} style={{ background: "#cbd5e1", color: "#64748b", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>✕</button>
+                                <button onClick={() => saveEdit(h.id)} style={{ background: "#2E9E6B", color: "#fff", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>✓</button>
+                                <button onClick={() => setEditId(null)} style={{ background: "#CCD6D0", color: "#5F6B66", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>✕</button>
                               </div>
                             </Td>
                           </>
                         ) : (
                           <>
-                            <Td><span style={{ color: "#fb923c", fontWeight: 600 }}>{parseFloat(h.hours).toFixed(1)} שעות</span></Td>
-                            <Td style={{ color: "#64748b" }}>₪{fmt(cost)}</Td>
+                            <Td><span style={{ color: "#E08A4F", fontWeight: 600 }}>{parseFloat(h.hours).toFixed(1)} שעות</span></Td>
+                            <Td style={{ color: "#5F6B66" }}>₪{fmt(cost)}</Td>
                             <Td>
                               <div style={{ display: "flex", gap: 8 }}>
-                                <button onClick={() => { setEditId(h.id); setEditHours(h.hours); }} style={{ background: "none", border: "none", color: "#64748b", cursor: "pointer", fontSize: 13 }}>✏️</button>
-                                <button onClick={() => setHours((p) => p.filter((x) => x.id !== h.id))} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 15 }}>×</button>
+                                <button onClick={() => { setEditId(h.id); setEditHours(h.hours); }} style={{ background: "none", border: "none", color: "#5F6B66", cursor: "pointer", fontSize: 13 }}>✏️</button>
+                                <button onClick={() => setHours((p) => p.filter((x) => x.id !== h.id))} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 15 }}>×</button>
                               </div>
                             </Td>
                           </>
@@ -2759,9 +2629,9 @@ function Hours({ hours, setHours, employees, setEmployees, sales, settings }) {
           );
         })}
         {totalLaborHours > 0 && (
-          <div style={{ borderTop: "2px solid #cbd5e1", paddingTop: 12, display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 700 }}>
-            <span style={{ color: "#64748b" }}>סה״כ חודש</span>
-            <span style={{ color: "#fb923c" }}>{totalLaborHours.toFixed(1)} שעות | ₪{fmt(totalLaborCost)}</span>
+          <div style={{ borderTop: "2px solid #CCD6D0", paddingTop: 12, display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 700 }}>
+            <span style={{ color: "#5F6B66" }}>סה״כ חודש</span>
+            <span style={{ color: "#E08A4F" }}>{totalLaborHours.toFixed(1)} שעות | ₪{fmt(totalLaborCost)}</span>
             <StatusBadge value={laborPct} settings={lcSettings} />
           </div>
         )}
@@ -2771,385 +2641,12 @@ function Hours({ hours, setHours, employees, setEmployees, sales, settings }) {
   );
 }
 
-function approvePendingItem(item, suppliers, products, setSuppliers, setProducts, setInvoices, setPending) {
-  let currentSuppliers = [...suppliers];
-  let currentProducts = [...products];
-
-  // Create supplier if new
-  let sup = currentSuppliers.find(s => s.id === item.supId || s.name.trim() === item.supName?.trim());
-  if (!sup) {
-    sup = { id: item.supId, name: item.supName };
-    currentSuppliers = [...currentSuppliers, sup];
-    setSuppliers(currentSuppliers);
-  }
-
-  // Create products if new
-  const invoiceItems = [];
-  for (const itemData of item.itemsAnalysis || []) {
-    let prod = currentProducts.find(p => p.supplierId === sup.id && p.name.trim() === itemData.name?.trim());
-    if (!prod) {
-      prod = { id: (Date.now() + Math.random() * 1000).toString(), supplierId: sup.id, name: itemData.name, unit: itemData.unit || "יחידה", basePrice: parseFloat(itemData.price) || 0 };
-      currentProducts = [...currentProducts, prod];
-    }
-    invoiceItems.push({ id: (Date.now() + Math.random() * 1000).toString(), productId: prod.id, price: String(itemData.price), qty: String(itemData.qty) });
-  }
-  setProducts(currentProducts);
-
-  const total = invoiceItems.reduce((a, i) => a + parseFloat(i.price) * parseFloat(i.qty), 0);
-  setInvoices(p => [...p, {
-    id: Date.now().toString(),
-    supplierId: sup.id,
-    date: item.scanResult?.date || new Date().toISOString().split("T")[0],
-    invoiceNum: item.scanResult?.invoiceNum || "",
-    items: invoiceItems,
-    total
-  }]);
-
-  // Remove from pending
-  setPending(p => p.filter(x => x.id !== item.id));
-}
-
-function InvSettings({ inventoryCategories, setInventoryCategories, suppliers, setSuppliers }) {
-  const DEFAULT_CATS = [
-    { id: "naknikiyot", label: "נקניקיות", emoji: "🌭", color: "#ef4444" },
-    { id: "shtiya_cola", label: "שתייה — קוקה קולה", emoji: "🥤", color: "#1e293b" },
-    { id: "shtiya_agm", label: 'שתייה — אג"מ', emoji: "🍺", color: "#60a5fa" },
-    { id: "chad_pami", label: "חד פעמי", emoji: "🥡", color: "#f59e0b" },
-    { id: "levamot_naknik", label: "לחמניות נקניקייה", emoji: "🍞", color: "#1e293b" },
-    { id: "levamot_toast", label: "לחמניות טוסט", emoji: "🥖", color: "#fb923c" },
-    { id: "ratabim", label: "רטבים", emoji: "🫙", color: "#22c55e" },
-    { id: "other", label: "שונות", emoji: "📦", color: "#64748b" },
-  ];
-
-  const cats = inventoryCategories.length > 0 ? inventoryCategories : DEFAULT_CATS;
-  const [newCat, setNewCat] = useState({ label: "", emoji: "📦", color: "#cc0000" });
-  const [editId, setEditId] = useState(null);
-  const [editVals, setEditVals] = useState({});
-
-  const initIfEmpty = () => {
-    if (inventoryCategories.length === 0) setInventoryCategories(DEFAULT_CATS);
-  };
-
-  const addCat = () => {
-    if (!newCat.label.trim()) return;
-    const updated = [...cats, { id: Date.now().toString(), ...newCat }];
-    setInventoryCategories(updated);
-    setNewCat({ label: "", emoji: "📦", color: "#cc0000" });
-  };
-
-  const deleteCat = (id) => {
-    if (id === "other") return alert("לא ניתן למחוק קטגוריית ברירת מחדל");
-    setInventoryCategories(cats.filter(c => c.id !== id));
-    // Reset suppliers that had this category
-    setSuppliers(p => p.map(s => s.inventoryCategory === id ? { ...s, inventoryCategory: "other" } : s));
-  };
-
-  const saveEdit = () => {
-    setInventoryCategories(cats.map(c => c.id === editId ? { ...c, ...editVals } : c));
-    setEditId(null);
-  };
-
-  const COLORS = ["#ef4444","#f97316","#f59e0b","#22c55e","#0369a1","#60a5fa","#475569","#fb923c","#cc0000","#ec4899","#64748b","#f1f5f9"];
-  const EMOJIS = ["🌭","🥤","🍺","🥡","🍞","🥖","🫙","📦","🥩","🧂","🧴","🧻","🍟","🧃","🥛","🫒"];
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-
-      {inventoryCategories.length === 0 && (
-        <div style={{ background: "#fffbeb", border: "1px solid #f59e0b", borderRadius: 10, padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ color: "#92400e", fontSize: 13 }}>⚠️ טרם הוגדרו קטגוריות — לחץ לטעון ברירות מחדל</span>
-          <Btn onClick={initIfEmpty} style={{ background: "#f59e0b", color: "#1e293b" }}>טען ברירות מחדל</Btn>
-        </div>
-      )}
-
-      {/* Categories list */}
-      <Card title="📋 קטגוריות מלאי">
-        <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16 }}>
-          {cats.map(cat => (
-            <div key={cat.id} style={{ border: `1px solid ${cat.color}44`, borderRadius: 10, overflow: "hidden" }}>
-              {editId === cat.id ? (
-                <div style={{ padding: 14, background: "#f8fafc", display: "flex", flexDirection: "column", gap: 10 }}>
-                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                    <div style={{ flex: 3 }}>
-                      <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>שם קטגוריה</div>
-                      <input value={editVals.label || ""} onChange={e => setEditVals(p => ({ ...p, label: e.target.value }))} style={{ ...inputStyle }} />
-                    </div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>אמוג'י</div>
-                      <select value={editVals.emoji || "📦"} onChange={e => setEditVals(p => ({ ...p, emoji: e.target.value }))} style={{ ...inputStyle, fontSize: 18, textAlign: "center" }}>
-                        {EMOJIS.map(e => <option key={e} value={e}>{e}</option>)}
-                      </select>
-                    </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 11, color: "#64748b", marginBottom: 6 }}>צבע</div>
-                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                      {COLORS.map(c => (
-                        <div key={c} onClick={() => setEditVals(p => ({ ...p, color: c }))}
-                          style={{ width: 28, height: 28, borderRadius: 6, background: c, cursor: "pointer", border: editVals.color === c ? "3px solid #1e293b" : "2px solid transparent" }} />
-                      ))}
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <Btn onClick={saveEdit} style={{ background: "#22c55e" }}>💾 שמור</Btn>
-                    <Btn onClick={() => setEditId(null)} style={{ background: "#64748b" }}>✕ ביטול</Btn>
-                  </div>
-                </div>
-              ) : (
-                <div style={{ padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", background: `${cat.color}10` }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span style={{ fontSize: 22 }}>{cat.emoji}</span>
-                    <div>
-                      <div style={{ fontWeight: 700, color: cat.color }}>{cat.label}</div>
-                      <div style={{ fontSize: 11, color: "#64748b" }}>
-                        {suppliers.filter(s => s.inventoryCategory === cat.id).map(s => s.name).join(", ") || "אין ספקים משויכים"}
-                      </div>
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <button onClick={() => { setEditId(cat.id); setEditVals({ label: cat.label, emoji: cat.emoji, color: cat.color }); }}
-                      style={{ background: "#f1f5f9", border: "1px solid #e2e8f0", color: "#cc0000", cursor: "pointer", borderRadius: 6, padding: "4px 10px", fontSize: 12, fontWeight: 700 }}>✏️ ערוך</button>
-                    {cat.id !== "other" && <button onClick={() => deleteCat(cat.id)}
-                      style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 18 }}>×</button>}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* Add new */}
-        <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: 14 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#94a3b8", marginBottom: 10 }}>+ הוספת קטגוריה חדשה</div>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
-            <input value={newCat.label} onChange={e => setNewCat(p => ({ ...p, label: e.target.value }))} placeholder="שם הקטגוריה" style={{ ...inputStyle, flex: 3 }} />
-            <select value={newCat.emoji} onChange={e => setNewCat(p => ({ ...p, emoji: e.target.value }))} style={{ ...inputStyle, flex: 1, fontSize: 18, textAlign: "center" }}>
-              {EMOJIS.map(e => <option key={e} value={e}>{e}</option>)}
-            </select>
-          </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
-            {COLORS.map(c => (
-              <div key={c} onClick={() => setNewCat(p => ({ ...p, color: c }))}
-                style={{ width: 28, height: 28, borderRadius: 6, background: c, cursor: "pointer", border: newCat.color === c ? "3px solid #1e293b" : "2px solid transparent" }} />
-            ))}
-          </div>
-          <Btn onClick={addCat} style={{ background: "#cc0000" }}>+ הוסף קטגוריה</Btn>
-        </div>
-      </Card>
-
-      {/* Supplier assignment */}
-      <Card title="🏭 שיוך ספקים לקטגוריות">
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {suppliers.length === 0 && <div style={{ color: "#64748b", fontSize: 13 }}>אין ספקים — הקם ספקים בטאב ספקים</div>}
-          {suppliers.map(sup => (
-            <div key={sup.id} style={{ display: "flex", alignItems: "center", gap: 12, background: "#f8fafc", borderRadius: 8, padding: "10px 14px", border: "1px solid #e2e8f0" }}>
-              <div style={{ flex: 1, fontWeight: 600, fontSize: 13 }}>{sup.name}</div>
-              <select
-                value={sup.inventoryCategory || "other"}
-                onChange={e => setSuppliers(p => p.map(s => s.id === sup.id ? { ...s, inventoryCategory: e.target.value } : s))}
-                style={{ ...inputStyle, width: "auto", minWidth: 200 }}>
-                {cats.map(cat => <option key={cat.id} value={cat.id}>{cat.emoji} {cat.label}</option>)}
-              </select>
-            </div>
-          ))}
-        </div>
-      </Card>
-    </div>
-  );
-}
-
-
-const INVENTORY_CATEGORIES = [
-  { id: "naknikiyot", label: "🌭 נקניקיות — הנדלס", color: "#ef4444", supplierKeyword: "הנדלס" },
-  { id: "shtiya_cola", label: "🥤 שתייה — קוקה קולה", color: "#1e293b", supplierKeyword: "קוקה קולה" },
-  { id: "shtiya_agm", label: 'שתייה — אג"מ סחר 🍺', color: "#60a5fa", supplierKeyword: "אגמ" },
-  { id: "chad_pami", label: "🥡 חד פעמי", color: "#f59e0b", supplierKeyword: "חד פעמי" },
-  { id: "levamot_naknik", label: "🍞 לחמניות נקניקייה", color: "#1e293b", supplierKeyword: "לחמניות נקניקייה" },
-  { id: "levamot_toast", label: "🥖 לחמניות טוסט", color: "#fb923c", supplierKeyword: "לחמניות טוסט" },
-  { id: "ratabim", label: "🫙 רטבים — גורן", color: "#22c55e", supplierKeyword: "גורן" },
-  { id: "other", label: "📦 שונות", color: "#64748b", supplierKeyword: "" },
-];
-
-function Inventory({ inventory, setInventory, products, invoices, deliveries, suppliers, inventoryCategories: dynCats }) {
-  const CATS = dynCats && dynCats.length > 0 ? dynCats : [
-    { id: "naknikiyot", label: "נקניקיות", emoji: "🌭", color: "#dc2626" },
-    { id: "shtiya_cola", label: "שתייה — קוקה קולה", emoji: "🥤", color: "#0284c7" },
-    { id: "shtiya_agm", label: 'שתייה — אג"מ', emoji: "🍺", color: "#7c3aed" },
-    { id: "chad_pami", label: "חד פעמי", emoji: "🥡", color: "#d97706" },
-    { id: "levamot_naknik", label: "לחמניות נקניקייה", emoji: "🍞", color: "#b45309" },
-    { id: "levamot_toast", label: "לחמניות טוסט", emoji: "🥖", color: "#ea580c" },
-    { id: "ratabim", label: "רטבים", emoji: "🫙", color: "#16a34a" },
-    { id: "other", label: "שונות", emoji: "📦", color: "#64748b" },
-  ];
-
-  const [openCats, setOpenCats] = useState({});
-  const [editItem, setEditItem] = useState(null);
-  const [editVal, setEditVal] = useState("");
-
-  const sup = (supplierId) => suppliers.find(s => s.id === supplierId);
-  // קטגוריה ברמת המוצר גוברת על קטגוריית הספק
-  const getCat = (prod) => prod.inventoryCategory || sup(prod.supplierId)?.inventoryCategory || "other";
-
-  // Live stock = most recent base (opening/closing/manual) + invoices+deliveries since then
-  const getLiveStock = (productId) => {
-    const lastOpening = inventory.filter(c => c.productId === productId && c.type === "פתיחה").sort((a, b) => b.date.localeCompare(a.date))[0];
-    const latestClosing = inventory.filter(c => c.productId === productId && c.type === "סגירה").sort((a, b) => b.date.localeCompare(a.date))[0];
-    const lastManual = inventory.filter(c => c.productId === productId && c.type === "עדכון ידני").sort((a, b) => b.date.localeCompare(a.date))[0];
-    const candidates = [lastOpening, latestClosing, lastManual].filter(Boolean);
-    if (candidates.length === 0) return null;
-    const base = candidates.sort((a, b) => b.date.localeCompare(a.date))[0];
-    const prod = products.find(p => p.id === productId);
-    const upp = parseFloat(prod?.unitsPerPack) || 1; // יחידות לאריזה
-    const entriesSince = [...invoices, ...deliveries]
-      .flatMap(doc => (doc.items || []).map(item => ({ ...item, date: doc.date })))
-      .filter(item => item.productId === productId && item.date > base.date)
-      .reduce((a, item) => a + parseFloat(item.qty || 0) * upp, 0); // המרה ליחידות
-    // base.qty: אם עדכון ידני — כבר ביחידות. אם כניסה מחשבונית — בקרטונים
-    const baseInUnits = base.type === "עדכון ידני" ? base.qty : base.qty * upp;
-    return baseInUnits + entriesSince;
-  };
-
-  const getLevel = (qty, minStock, maxStock) => {
-    if (qty === null) return "unknown";
-    if (minStock && qty <= minStock) return "low";
-    if (maxStock && qty >= maxStock * 0.7) return "high";
-    if (minStock || maxStock) return "medium";
-    return "unknown";
-  };
-
-  const LEVEL = {
-    high:    { bg: "#f0fdf4", border: "#86efac", num: "#16a34a", badge: "גבוה ✓",  badgeBg: "#dcfce7", badgeColor: "#16a34a" },
-    medium:  { bg: "#fffbeb", border: "#fde68a", num: "#d97706", badge: "סביר",    badgeBg: "#fef3c7", badgeColor: "#d97706" },
-    low:     { bg: "#fff5f5", border: "#fca5a5", num: "#dc2626", badge: "נמוך !",  badgeBg: "#fee2e2", badgeColor: "#dc2626" },
-    unknown: { bg: "#f8fafc", border: "#e2e8f0", num: "#94a3b8", badge: "—",       badgeBg: "#f1f5f9", badgeColor: "#94a3b8" },
-  };
-
-  const saveManualUpdate = (productId, newQty) => {
-    setInventory(p => [...p, { id: Date.now().toString() + Math.random(), productId, date: today(), type: "עדכון ידני", qty: parseFloat(newQty) || 0 }]);
-    setEditItem(null);
-  };
-
-  const allLow = products.filter(p => { const q = getLiveStock(p.id); return q !== null && p.minStock > 0 && q <= p.minStock; });
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-
-      {/* Alert banner */}
-      {allLow.length > 0 && (
-        <div style={{ background: "#fee2e2", border: "1px solid #fca5a5", borderRadius: 10, padding: "12px 18px", fontSize: 13, color: "#dc2626", fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
-          🚨 {allLow.length} פריטים בסף מינימום — נדרשת הזמנה: {allLow.map(p => p.name).join(", ")}
-        </div>
-      )}
-
-      {/* Categories */}
-      {CATS.map(cat => {
-        const catProds = products.filter(p => getCat(p) === cat.id);
-        if (catProds.length === 0) return null;
-        const isOpen = openCats[cat.id] !== false;
-
-        const low = catProds.filter(p => getLevel(getLiveStock(p.id), p.minStock, p.maxStock) === "low").length;
-        const med = catProds.filter(p => getLevel(getLiveStock(p.id), p.minStock, p.maxStock) === "medium").length;
-        const high = catProds.filter(p => getLevel(getLiveStock(p.id), p.minStock, p.maxStock) === "high").length;
-
-        return (
-          <div key={cat.id} style={{ borderRadius: 14, overflow: "hidden", boxShadow: "0 2px 12px rgba(0,0,0,0.07)", border: `1px solid ${cat.color}33` }}>
-
-            {/* Category header */}
-            <div onClick={() => setOpenCats(p => ({ ...p, [cat.id]: !p[cat.id] }))}
-              style={{ background: `linear-gradient(135deg, ${cat.color}20, ${cat.color}0d)`, padding: "16px 20px", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <span style={{ fontSize: 30 }}>{cat.emoji}</span>
-                <div>
-                  <div style={{ fontWeight: 800, color: cat.color, fontSize: 17 }}>{cat.label}</div>
-                  <div style={{ fontSize: 12, color: "#64748b", marginTop: 1 }}>{catProds.length} פריטים</div>
-                </div>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                {low > 0  && <span style={{ background: "#fee2e2", color: "#dc2626", border: "1px solid #fca5a5", borderRadius: 20, padding: "3px 10px", fontSize: 12, fontWeight: 700 }}>🔴 {low}</span>}
-                {med > 0  && <span style={{ background: "#fef3c7", color: "#d97706", border: "1px solid #fde68a", borderRadius: 20, padding: "3px 10px", fontSize: 12, fontWeight: 700 }}>🟡 {med}</span>}
-                {high > 0 && <span style={{ background: "#dcfce7", color: "#16a34a", border: "1px solid #86efac", borderRadius: 20, padding: "3px 10px", fontSize: 12, fontWeight: 700 }}>🟢 {high}</span>}
-                <span style={{ color: cat.color, fontSize: 16, marginRight: 6 }}>{isOpen ? "▲" : "▼"}</span>
-              </div>
-            </div>
-
-            {/* Products grid */}
-            {isOpen && (
-              <div style={{ background: "#fff", padding: "16px", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))", gap: 12 }}>
-                {catProds.map(prod => {
-                  const qty = getLiveStock(prod.id);
-                  const level = getLevel(qty, prod.minStock, prod.maxStock);
-                  const st = LEVEL[level];
-                  const hasRange = prod.minStock > 0 && prod.maxStock > 0;
-                  const barPct = hasRange && qty !== null ? Math.min(100, Math.max(0, (qty / prod.maxStock) * 100)) : null;
-                  const displayQty = qty !== null ? (qty % 1 === 0 ? String(qty) : qty.toFixed(1)) : "";
-
-                  return (
-                    <div key={prod.id}
-                      style={{ background: st.bg, border: `1.5px solid ${st.border}`, borderRadius: 12, padding: "14px 12px", position: "relative", transition: "transform 0.15s, box-shadow 0.15s" }}
-                      onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-3px)"; e.currentTarget.style.boxShadow = "0 6px 20px rgba(0,0,0,0.1)"; }}
-                      onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = ""; }}>
-
-                      {/* Status badge */}
-                      <div style={{ position: "absolute", top: 8, left: 8, background: st.badgeBg, color: st.badgeColor, borderRadius: 20, padding: "2px 8px", fontSize: 10, fontWeight: 700 }}>{st.badge}</div>
-
-                      {/* Product name */}
-                      <div style={{ fontWeight: 700, fontSize: 13, color: "#1e293b", marginTop: 22, marginBottom: 2, lineHeight: 1.3 }}>{prod.name}</div>
-                      <div style={{ fontSize: 10, color: "#94a3b8", marginBottom: 8 }}>
-                        {sup(prod.supplierId)?.name || "—"}
-                        {prod.unitsPerPack > 1 && <span style={{ marginRight: 6, color: "#0284c7", fontWeight: 600 }}>· {prod.unitsPerPack} יח׳/{prod.unit}</span>}
-                      </div>
-
-                      {/* Always-visible quantity input */}
-                      <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginBottom: 8 }}>
-                        <input
-                          type="number"
-                          inputMode="decimal"
-                          defaultValue={displayQty}
-                          key={displayQty}
-                          placeholder="0"
-                          onBlur={e => { if (e.target.value !== "" && e.target.value !== displayQty) saveManualUpdate(prod.id, e.target.value); }}
-                          onKeyDown={e => { if (e.key === "Enter") e.target.blur(); }}
-                          style={{ width: "100%", background: "transparent", border: "none", borderBottom: `2px solid ${st.border}`, borderRadius: 0, padding: "2px 0", fontSize: 30, fontWeight: 900, color: qty !== null ? st.num : "#cbd5e1", textAlign: "center", outline: "none", fontFamily: "inherit" }}
-                        />
-                        <span style={{ fontSize: 12, color: "#94a3b8", whiteSpace: "nowrap" }}>{prod.unit}</span>
-                      </div>
-
-                      {/* Progress bar */}
-                      {barPct !== null && (
-                        <div style={{ background: "#e2e8f0", borderRadius: 4, height: 6, overflow: "hidden", marginBottom: 6 }}>
-                          <div style={{ width: `${barPct}%`, height: "100%", background: st.num, borderRadius: 4, transition: "width 0.5s ease" }} />
-                        </div>
-                      )}
-
-                      {/* Min/Max labels */}
-                      {(prod.minStock > 0 || prod.maxStock > 0) && (
-                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "#94a3b8" }}>
-                          <span style={{ color: "#dc2626" }}>מינ׳ {prod.minStock || "—"}</span>
-                          <span style={{ color: "#16a34a" }}>מקס׳ {prod.maxStock || "—"}</span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-
-function Deliveries({ deliveries, setDeliveries, suppliers, products, setSuppliers, setProducts, pending, setPending, invoices, setInvoices }) {
+function Deliveries({ onScan, deliveries, setDeliveries, suppliers, products, setSuppliers, setProducts, pending, setPending, invoices, setInvoices }) {
   const [form, setForm] = useState({ supplierId: "", date: today(), deliveryNum: "", items: [] });
   const [newItem, setNewItem] = useState({ productId: "", qty: "1", price: "" });
   const [showForm, setShowForm] = useState(false);
   const [selectedSup, setSelectedSup] = useState("");
   const [scanSupplierFilter, setScanSupplierFilter] = useState("");
-  const [scanning, setScanning] = useState(false);
-  const [scanResult, setScanResult] = useState(null);
-  const [scanError, setScanError] = useState("");
   const [expandedDelivery, setExpandedDelivery] = useState(null);
   const [editDelivery, setEditDelivery] = useState(null);
 
@@ -3188,127 +2685,24 @@ function Deliveries({ deliveries, setDeliveries, suppliers, products, setSupplie
     .filter(d => d.date?.startsWith(monthKey))
     .filter(d => !selectedSup || d.supplierId === selectedSup);
 
-  const scanDelivery = async (file) => {
-    setScanning(true); setScanResult(null); setScanError("");
-    try {
-      const isPdf = file.type === "application/pdf";
-      let base64, mediaType;
-      if (isPdf) {
-        base64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(",")[1]); r.onerror = rej; r.readAsDataURL(file); });
-        mediaType = "application/pdf";
-      } else {
-        const compressed = await compressImage(file);
-        base64 = compressed.base64;
-        mediaType = compressed.mediaType;
-      }
-      const relevantSuppliers = scanSupplierFilter
-        ? suppliers.filter(s => s.id === scanSupplierFilter)
-        : suppliers;
-      const suppliersList = relevantSuppliers.map(s => ({
-        id: s.id, name: s.name,
-        products: products.filter(p => p.supplierId === s.id).map(p => ({ name: p.name, unit: p.unit, price: p.basePrice }))
-      }));
-      const response = await fetch("/api/scan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-5",
-          max_tokens: 1000,
-          messages: [{ role: "user", content: [
-            { type: isPdf ? "document" : "image", source: { type: "base64", media_type: mediaType, data: base64 } },
-            { type: "text", text: `קרא את תעודת המשלוח והחזר JSON בלבד (ללא backticks):
-{
-  "supplierName": "שם הספק/חברה בראש התעודה",
-  "supplierId": "",
-  "date": "YYYY-MM-DD",
-  "deliveryNum": "מספר התעודה",
-  "items": [{"name": "שם המוצר כפי שכתוב", "unit": "יחידה", "qty": 0, "price": 0}],
-  "total": 0
-}
-
-חוקים:
-- כמות (qty): מספרים קטנים בעמודת כמות (1-500). מספר קטלוג 5 ספרות (כמו 23030) - התעלם ממנו.
-- מחיר: אם אין מחיר בתעודה - שים 0.
-- שם מוצר: כפי שכתוב בדיוק בתעודה.` }
-          ]}]
-        })
-      });
-      const rawText = await response.text();
-      const data = JSON.parse(rawText);
-      const text = data.content?.find(b => b.type === "text")?.text || "";
-      const clean = text.replace(/```json|```/g, "").trim();
-      setScanResult(JSON.parse(clean));
-    } catch (e) { setScanError("שגיאה: " + e.message); }
-    setScanning(false);
-  };
-
-  const applyScan = () => {
-    if (!scanResult) return;
-    let currentSuppliers = [...suppliers];
-    let currentProducts = [...products];
-    // התאמה לפי ID שחזר מה-AI, אחר כך לפי שם מדויק, אחר כך חיפוש חלקי
-    let sup = scanResult.supplierId
-      ? currentSuppliers.find(s => s.id === scanResult.supplierId)
-      : currentSuppliers.find(s => s.name.trim() === scanResult.supplierName?.trim());
-    if (!sup && scanResult.supplierName) {
-      const scanName = scanResult.supplierName.trim().toLowerCase();
-      sup = currentSuppliers.find(s => s.name.toLowerCase().includes(scanName) || scanName.includes(s.name.toLowerCase()));
-    }
-    if (!sup) {
-      sup = { id: Date.now().toString(), name: scanResult.supplierName };
-      currentSuppliers = [...currentSuppliers, sup];
-      setSuppliers(currentSuppliers);
-    }
-    const items = [];
-    for (const item of scanResult.items || []) {
-      const itemName = item.name?.trim().toLowerCase() || "";
-      const matchedName = item.matchedProductName?.trim().toLowerCase() || itemName;
-      // חיפוש לפי matchedProductName קודם, אחר כך לפי שם מהתעודה
-      let prod = currentProducts.find(p => p.supplierId === sup.id && p.name.trim().toLowerCase() === matchedName);
-      if (!prod) prod = currentProducts.find(p => p.supplierId === sup.id && p.name.trim().toLowerCase() === itemName);
-      if (!prod) {
-        prod = currentProducts.find(p => p.supplierId === sup.id && (
-          p.name.toLowerCase().includes(itemName) || itemName.includes(p.name.toLowerCase()) ||
-          p.name.toLowerCase().includes(matchedName) || matchedName.includes(p.name.toLowerCase())
-        ));
-      }
-      if (!prod) {
-        prod = { id: (Date.now() + Math.random() * 1000).toString(), supplierId: sup.id, name: item.name, unit: item.unit || "יחידה", basePrice: parseFloat(item.price) || 0 };
-        currentProducts = [...currentProducts, prod];
-      }
-      const finalPrice = parseFloat(item.price) > 0 ? item.price : String(prod.basePrice || 0);
-      items.push({ id: (Date.now() + Math.random() * 1000).toString(), productId: prod.id, price: finalPrice, qty: String(item.qty) });
-    }
-    setProducts(currentProducts);
-    const total = items.reduce((a, i) => a + parseFloat(i.price) * parseFloat(i.qty), 0);
-    setDeliveries(p => [...p, { id: Date.now().toString(), supplierId: sup.id, date: scanResult.date || today(), deliveryNum: scanResult.deliveryNum || "", items, total }]);
-    setScanResult(null);
-    alert("✅ תעודת משלוח נשמרה! " + sup.name + " | ₪" + fmt(total));
-  };
-
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       {/* Month selector */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
-        <span style={{ fontSize: 13, color: "#64748b" }}>📅 חודש:</span>
-        <input type="month" value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)} style={{ ...inputStyle, width: "auto" }} />
-        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: "#cc0000", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
-        {selectedMonth !== currentMonth && <span style={{ fontSize: 11, color: "#f59e0b", fontWeight: 600 }}>מציג {selectedMonth}</span>}
+      <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #E3E9E5", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
+        <span style={{ fontSize: 13, color: "#5F6B66" }}>📅 חודש:</span>
+        <MonthPicker value={selectedMonth} onChange={setSelectedMonth} />
+        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: "#23805A", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
+        {selectedMonth !== currentMonth && <span style={{ fontSize: 11, color: "#B8862B", fontWeight: 600 }}>מציג {selectedMonth}</span>}
       </div>
 
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
         <div style={{ color: "#888", fontSize: 13 }}>{deliveries.length} תעודות משלוח במערכת</div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <label style={{ background: "#7c3aed", color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontWeight: 700, fontSize: 13, opacity: scanning ? 0.6 : 1 }}>
-            {scanning ? "⏳ סורק..." : "📸 סרוק תעודה"}
-            <input type="file" accept="image/*,application/pdf" style={{ display: "none" }} onChange={e => e.target.files[0] && scanDelivery(e.target.files[0])} disabled={scanning} />
-          </label>
+          <button type="button" className="nyh-ghost" onClick={onScan}>צלם תעודה</button>
           <Btn onClick={() => setShowForm(!showForm)} style={showForm ? { background: "#666" } : {}}>{showForm ? "✕ סגור" : "+ הכנסה ידנית"}</Btn>
         </div>
       </div>
-
-      {scanError && <div style={{ background: "#fff5f5", border: "1px solid #ef4444", borderRadius: 8, padding: "10px 14px", color: "#f87171", fontSize: 13 }}>❌ {scanError}</div>}
 
       {showForm && (
         <Card title="📋 הכנסת תעודת משלוח ידנית">
@@ -3323,8 +2717,8 @@ function Deliveries({ deliveries, setDeliveries, suppliers, products, setSupplie
 
           {form.supplierId && (
             <>
-              <div style={{ background: "#f8fafc", borderRadius: 8, padding: "12px 14px", marginBottom: 12 }}>
-                <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8, fontWeight: 600 }}>הוספת פריט:</div>
+              <div style={{ background: "#F8FAF9", borderRadius: 8, padding: "12px 14px", marginBottom: 12 }}>
+                <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 8, fontWeight: 600 }}>הוספת פריט:</div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <select value={newItem.productId} onChange={e => {
                     const prod = products.find(p => p.id === e.target.value);
@@ -3342,28 +2736,28 @@ function Deliveries({ deliveries, setDeliveries, suppliers, products, setSupplie
               {form.items.length > 0 && (
                 <>
                   <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginBottom: 14 }}>
-                    <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #cbd5e1" }}><Th>פריט</Th><Th>כמות</Th><Th>מחיר</Th><Th>סה״כ</Th><Th></Th></tr></thead>
+                    <thead><tr style={{ color: "#5F6B66", borderBottom: "1px solid #CCD6D0" }}><Th>פריט</Th><Th>כמות</Th><Th>מחיר</Th><Th>סה״כ</Th><Th></Th></tr></thead>
                     <tbody>
                       {form.items.map(item => {
                         const prod = products.find(p => p.id === item.productId);
                         return (
-                          <tr key={item.id} style={{ borderBottom: "1px solid #e2e8f0" }}>
+                          <tr key={item.id} style={{ borderBottom: "1px solid #E3E9E5" }}>
                             <Td>{prod?.name}</Td>
                             <Td>{item.qty} {prod?.unit}</Td>
-                            <Td style={{ color: "#1e293b" }}>₪{fmt(item.price)}</Td>
-                            <Td style={{ color: "#22c55e", fontWeight: 700 }}>₪{fmt(parseFloat(item.price) * parseFloat(item.qty))}</Td>
-                            <Td><button onClick={() => setForm(f => ({ ...f, items: f.items.filter(x => x.id !== item.id) }))} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 15 }}>×</button></Td>
+                            <Td style={{ color: "#1F2A26" }}>₪{fmt(item.price)}</Td>
+                            <Td style={{ color: "#2E9E6B", fontWeight: 700 }}>₪{fmt(parseFloat(item.price) * parseFloat(item.qty))}</Td>
+                            <Td><button onClick={() => setForm(f => ({ ...f, items: f.items.filter(x => x.id !== item.id) }))} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 15 }}>×</button></Td>
                           </tr>
                         );
                       })}
-                      <tr style={{ borderTop: "2px solid #cbd5e1", fontWeight: 700 }}>
-                        <Td colSpan={3} style={{ color: "#64748b" }}>סה״כ</Td>
-                        <Td style={{ color: "#22c55e" }}>₪{fmt(form.items.reduce((a, i) => a + parseFloat(i.price) * parseFloat(i.qty), 0))}</Td>
+                      <tr style={{ borderTop: "2px solid #CCD6D0", fontWeight: 700 }}>
+                        <Td colSpan={3} style={{ color: "#5F6B66" }}>סה״כ</Td>
+                        <Td style={{ color: "#2E9E6B" }}>₪{fmt(form.items.reduce((a, i) => a + parseFloat(i.price) * parseFloat(i.qty), 0))}</Td>
                         <Td></Td>
                       </tr>
                     </tbody>
                   </table>
-                  <Btn onClick={saveDelivery} style={{ background: "#22c55e" }}>✅ שמור תעודה</Btn>
+                  <Btn onClick={saveDelivery} style={{ background: "#2E9E6B" }}>✅ שמור תעודה</Btn>
                 </>
               )}
             </>
@@ -3372,102 +2766,21 @@ function Deliveries({ deliveries, setDeliveries, suppliers, products, setSupplie
       )}
 
 
-      {scanResult && (
-        <Card title="📋 תעודת משלוח — בדוק ואשר">
-          <div style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 8, padding: "10px 14px", marginBottom: 12, fontSize: 12, color: "#92400e" }}>
-            ⚠️ בדוק כל שורה: בחר מוצר מהרשימה, תקן כמות ומחיר אם צריך, אחר כך לחץ שמור.
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 14 }}>
-            <div>
-              <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4, fontWeight: 600 }}>ספק <span style={{ color: "#cc0000" }}>*</span></div>
-              <select
-                value={suppliers.find(s => s.name.trim() === scanResult.supplierName?.trim())?.id || scanResult.supplierId || ""}
-                onChange={e => { const s = suppliers.find(x => x.id === e.target.value); if (s) setScanResult(p => ({ ...p, supplierName: s.name, supplierId: s.id })); }}
-                style={{ ...inputStyle, fontWeight: 700, borderColor: suppliers.find(s => s.name.trim() === scanResult.supplierName?.trim()) ? "#22c55e" : "#f59e0b" }}
-              >
-                <option value="">— בחר ספק —</option>
-                {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-              <div style={{ fontSize: 10, color: "#94a3b8", marginTop: 2 }}>זיהוי AI: {scanResult.supplierName}</div>
-            </div>
-            <div><div style={{ fontSize: 11, color: "#64748b", marginBottom: 4, fontWeight: 600 }}>תאריך</div><input type="date" value={scanResult.date || ""} onChange={e => setScanResult(p => ({ ...p, date: e.target.value }))} style={inputStyle} /></div>
-            <div><div style={{ fontSize: 11, color: "#64748b", marginBottom: 4, fontWeight: 600 }}>מס׳ תעודה</div><input value={scanResult.deliveryNum || ""} onChange={e => setScanResult(p => ({ ...p, deliveryNum: e.target.value }))} style={inputStyle} /></div>
-          </div>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginBottom: 14 }}>
-            <thead><tr style={{ background: "#f8fafc", color: "#64748b", borderBottom: "2px solid #cbd5e1" }}>
-              <Th>AI קרא</Th><Th>מוצר במערכת <span style={{ color: "#cc0000" }}>*</span></Th><Th>כמות <span style={{ color: "#cc0000" }}>*</span></Th><Th>מחיר</Th><Th>סה״כ</Th><Th></Th>
-            </tr></thead>
-            <tbody>
-              {(scanResult.items || []).map((item, i) => {
-                const sup = suppliers.find(s => s.name.trim() === scanResult.supplierName?.trim() || s.id === scanResult.supplierId);
-                const supProds = sup ? products.filter(p => p.supplierId === sup.id) : [];
-                const selectedProd = supProds.find(p => p.name.trim() === item.name?.trim());
-                const isLinked = !!selectedProd;
-                return (
-                <tr key={i} style={{ borderBottom: "1px solid #e2e8f0", background: isLinked ? "#f0fdf4" : "#fff" }}>
-                  <Td style={{ color: "#94a3b8", fontSize: 11, maxWidth: 120 }}>{item.originalName || item.name}</Td>
-                  <Td>
-                    <select
-                      value={selectedProd?.id || ""}
-                      onChange={e => {
-                        if (e.target.value === "__new__") {
-                          // הוסף מוצר חדש לספק
-                          if (!sup) return alert("בחר ספק קודם");
-                          const newProdName = item.name || "";
-                          const newProd = { id: Date.now().toString() + i, supplierId: sup.id, name: newProdName, unit: item.unit || "יחידה", basePrice: parseFloat(item.price) || 0 };
-                          setProducts(p => [...p, newProd]);
-                          setScanResult(p => ({ ...p, items: p.items.map((it, idx) => idx === i ? { ...it, name: newProd.name, unit: newProd.unit } : it) }));
-                          return;
-                        }
-                        if (!e.target.value) return;
-                        const prod = supProds.find(p => p.id === e.target.value);
-                        if (prod) setScanResult(p => ({ ...p, items: p.items.map((it, idx) => idx === i ? { ...it, name: prod.name, unit: prod.unit, price: String(prod.basePrice || it.price) } : it) }));
-                      }}
-                      style={{ ...inputStyle, fontSize: 12, borderColor: isLinked ? "#22c55e" : "#f59e0b", width: "100%" }}
-                    >
-                      <option value="">— בחר מוצר —</option>
-                      {supProds.map(p => <option key={p.id} value={p.id}>{p.name} | ₪{fmt(p.basePrice)}</option>)}
-                      <option value="__new__">➕ הוסף כמוצר חדש: "{item.name}"</option>
-                    </select>
-                    {isLinked && <div style={{ fontSize: 10, color: "#16a34a", marginTop: 2 }}>✓ מקושר</div>}
-                    {!isLinked && <div style={{ fontSize: 10, color: "#f59e0b", marginTop: 2 }}>⚠ בחר מוצר או הוסף חדש</div>}
-                  </Td>
-                  <Td><input type="number" value={item.qty || ""} onChange={e => setScanResult(p => ({ ...p, items: p.items.map((it, idx) => idx === i ? { ...it, qty: e.target.value } : it) }))} style={{ ...inputStyle, width: 70, borderColor: !item.qty || item.qty == 0 ? "#ef4444" : "#e2e8f0" }} /></Td>
-                  <Td><input type="number" value={item.price || ""} onChange={e => setScanResult(p => ({ ...p, items: p.items.map((it, idx) => idx === i ? { ...it, price: e.target.value } : it) }))} style={{ ...inputStyle, width: 90 }} placeholder="0" /></Td>
-                  <Td style={{ fontWeight: 700 }}>₪{fmt(parseFloat(item.price || 0) * parseFloat(item.qty || 0))}</Td>
-                  <Td><button onClick={() => setScanResult(p => ({ ...p, items: p.items.filter((_, idx) => idx !== i) }))} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 16 }}>×</button></Td>
-                </tr>
-                );
-              })}
-              <tr style={{ borderTop: "2px solid #cbd5e1", fontWeight: 700, background: "#f8fafc" }}>
-                <Td colSpan={4} style={{ color: "#64748b" }}>סה״כ</Td>
-                <Td style={{ color: "#22c55e", fontSize: 15 }}>₪{fmt((scanResult.items || []).reduce((a, i) => a + parseFloat(i.price || 0) * parseFloat(i.qty || 0), 0))}</Td>
-                <Td></Td>
-              </tr>
-            </tbody>
-          </table>
-          <div style={{ display: "flex", gap: 10 }}>
-            <Btn onClick={applyScan} style={{ background: "#22c55e" }}>✅ שמור תעודה</Btn>
-            <Btn onClick={() => setScanResult(null)} style={{ background: "#94a3b8" }}>✕ בטל</Btn>
-          </div>
-        </Card>
-      )}
-
       {/* Monthly summary per supplier */}
       {supplierSummary.length > 0 && (
         <Card title={`📊 השוואה חודשית — ${monthKey}`}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-            <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #cbd5e1" }}><Th>ספק</Th><Th>תעודות</Th><Th>סה״כ תעודות</Th><Th>חשבונית שהתקבלה</Th><Th>הפרש</Th></tr></thead>
+            <thead><tr style={{ color: "#5F6B66", borderBottom: "1px solid #CCD6D0" }}><Th>ספק</Th><Th>תעודות</Th><Th>סה״כ תעודות</Th><Th>חשבונית שהתקבלה</Th><Th>הפרש</Th></tr></thead>
             <tbody>
               {supplierSummary.map(s => {
                 const diff = s.invoiceTotal - s.deliveryTotal;
-                const diffColor = Math.abs(diff) < 1 ? "#22c55e" : Math.abs(diff) < 50 ? "#f59e0b" : "#ef4444";
+                const diffColor = Math.abs(diff) < 1 ? "#2E9E6B" : Math.abs(diff) < 50 ? "#B8862B" : "#D9645C";
                 return (
-                  <tr key={s.id} style={{ borderBottom: "1px solid #e2e8f0" }}>
+                  <tr key={s.id} style={{ borderBottom: "1px solid #E3E9E5" }}>
                     <Td style={{ fontWeight: 700 }}>{s.name}</Td>
-                    <Td style={{ color: "#64748b" }}>{s.deliveryCount}</Td>
-                    <Td style={{ color: "#1e293b", fontWeight: 700 }}>₪{fmt(s.deliveryTotal)}</Td>
-                    <Td style={{ color: s.invoiceTotal > 0 ? "#475569" : "#94a3b8" }}>{s.invoiceTotal > 0 ? `₪${fmt(s.invoiceTotal)}` : "טרם התקבלה"}</Td>
+                    <Td style={{ color: "#5F6B66" }}>{s.deliveryCount}</Td>
+                    <Td style={{ color: "#1F2A26", fontWeight: 700 }}>₪{fmt(s.deliveryTotal)}</Td>
+                    <Td style={{ color: s.invoiceTotal > 0 ? "#46524D" : "#93A09A" }}>{s.invoiceTotal > 0 ? `₪${fmt(s.invoiceTotal)}` : "טרם התקבלה"}</Td>
                     <Td style={{ color: diffColor, fontWeight: 700 }}>{s.invoiceTotal > 0 ? (diff > 0 ? `+₪${fmt(diff)}` : diff < -0.5 ? `-₪${fmt(Math.abs(diff))}` : "✓ תואם") : "—"}</Td>
                   </tr>
                 );
@@ -3492,50 +2805,50 @@ function Deliveries({ deliveries, setDeliveries, suppliers, products, setSupplie
             const isOpen = expandedDelivery === d.id;
             const isEditing = editDelivery?.id === d.id;
             return (
-              <div key={d.id} style={{ border: `1px solid ${isOpen ? "#cc0000" : "#e2e8f0"}`, borderRadius: 10, overflow: "hidden" }}>
+              <div key={d.id} style={{ border: `1px solid ${isOpen ? "#2E9E6B" : "#E3E9E5"}`, borderRadius: 10, overflow: "hidden" }}>
                 {/* Header row */}
                 <div onClick={() => { setExpandedDelivery(isOpen ? null : d.id); setEditDelivery(null); }}
-                  style={{ background: isOpen ? "#fff8f8" : "#ffffff", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}>
+                  style={{ background: isOpen ? "#F3FAF6" : "#ffffff", padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}>
                   <div>
                     <div style={{ fontWeight: 700, fontSize: 14 }}>{sup?.name || "ספק לא ידוע"}</div>
-                    <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{d.date} | תעודה {d.deliveryNum || "—"} | {(d.items || []).length} פריטים</div>
+                    <div style={{ fontSize: 12, color: "#5F6B66", marginTop: 2 }}>{d.date} | תעודה {d.deliveryNum || "—"} | {(d.items || []).length} פריטים</div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    <span style={{ color: "#cc0000", fontWeight: 800, fontSize: 15 }}>₪{fmt(d.total)}</span>
-                    <span style={{ color: "#64748b", fontSize: 13 }}>{isOpen ? "▲" : "▼"}</span>
+                    <span style={{ color: "#2E9E6B", fontWeight: 800, fontSize: 15 }}>₪{fmt(d.total)}</span>
+                    <span style={{ color: "#5F6B66", fontSize: 13 }}>{isOpen ? "▲" : "▼"}</span>
                   </div>
                 </div>
 
                 {/* Expanded detail */}
                 {isOpen && (
-                  <div style={{ borderTop: "1px solid #e2e8f0", padding: 16 }}>
+                  <div style={{ borderTop: "1px solid #E3E9E5", padding: 16 }}>
                     {isEditing ? (
                       // Edit mode
                       <>
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 12 }}>
                           <div>
-                            <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>ספק</div>
+                            <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>ספק</div>
                             <select value={editDelivery.supplierId} onChange={e => setEditDelivery(p => ({ ...p, supplierId: e.target.value }))} style={inputStyle}>
                               {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                             </select>
                           </div>
                           <div>
-                            <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>תאריך</div>
+                            <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>תאריך</div>
                             <input type="date" value={editDelivery.date} onChange={e => setEditDelivery(p => ({ ...p, date: e.target.value }))} style={inputStyle} />
                           </div>
                           <div>
-                            <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>מס׳ תעודה</div>
+                            <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>מס׳ תעודה</div>
                             <input value={editDelivery.deliveryNum || ""} onChange={e => setEditDelivery(p => ({ ...p, deliveryNum: e.target.value }))} style={inputStyle} />
                           </div>
                         </div>
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginBottom: 12 }}>
-                          <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #e2e8f0" }}><Th>פריט</Th><Th>כמות</Th><Th>יחידה</Th><Th>מחיר</Th><Th>סה״כ</Th><Th></Th></tr></thead>
+                          <thead><tr style={{ color: "#5F6B66", borderBottom: "1px solid #E3E9E5" }}><Th>פריט</Th><Th>כמות</Th><Th>יחידה</Th><Th>מחיר</Th><Th>סה״כ</Th><Th></Th></tr></thead>
                           <tbody>
                             {(editDelivery.items || []).map((item, i) => {
                               const prod = products.find(p => p.id === item.productId);
                               const supProds = products.filter(p => p.supplierId === editDelivery.supplierId);
                               return (
-                                <tr key={i} style={{ borderBottom: "1px solid #e2e8f0" }}>
+                                <tr key={i} style={{ borderBottom: "1px solid #E3E9E5" }}>
                                   <Td>
                                     <select value={item.productId || ""} onChange={e => {
                                       const p = products.find(x => x.id === e.target.value);
@@ -3546,10 +2859,10 @@ function Deliveries({ deliveries, setDeliveries, suppliers, products, setSupplie
                                     </select>
                                   </Td>
                                   <Td><input type="number" value={item.qty} onChange={e => setEditDelivery(prev => ({ ...prev, items: prev.items.map((it, idx) => idx === i ? { ...it, qty: e.target.value } : it) }))} style={{ ...inputStyle, width: 70 }} /></Td>
-                                  <Td style={{ color: "#64748b" }}>{prod?.unit || "—"}</Td>
+                                  <Td style={{ color: "#5F6B66" }}>{prod?.unit || "—"}</Td>
                                   <Td><input type="number" value={item.price} onChange={e => setEditDelivery(prev => ({ ...prev, items: prev.items.map((it, idx) => idx === i ? { ...it, price: e.target.value } : it) }))} style={{ ...inputStyle, width: 90 }} /></Td>
                                   <Td style={{ fontWeight: 700 }}>₪{fmt(parseFloat(item.price || 0) * parseFloat(item.qty || 0))}</Td>
-                                  <Td><button onClick={() => setEditDelivery(prev => ({ ...prev, items: prev.items.filter((_, idx) => idx !== i) }))} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 15 }}>×</button></Td>
+                                  <Td><button onClick={() => setEditDelivery(prev => ({ ...prev, items: prev.items.filter((_, idx) => idx !== i) }))} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 15 }}>×</button></Td>
                                 </tr>
                               );
                             })}
@@ -3560,37 +2873,37 @@ function Deliveries({ deliveries, setDeliveries, suppliers, products, setSupplie
                             const total = (editDelivery.items || []).reduce((a, i) => a + parseFloat(i.price || 0) * parseFloat(i.qty || 0), 0);
                             setDeliveries(p => p.map(x => x.id === d.id ? { ...editDelivery, total } : x));
                             setEditDelivery(null);
-                          }} style={{ background: "#22c55e" }}>💾 שמור שינויים</Btn>
-                          <Btn onClick={() => setEditDelivery(null)} style={{ background: "#94a3b8" }}>✕ בטל</Btn>
+                          }} style={{ background: "#2E9E6B" }}>💾 שמור שינויים</Btn>
+                          <Btn onClick={() => setEditDelivery(null)} style={{ background: "#93A09A" }}>✕ בטל</Btn>
                         </div>
                       </>
                     ) : (
                       // View mode
                       <>
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginBottom: 12 }}>
-                          <thead><tr style={{ color: "#64748b", borderBottom: "1px solid #e2e8f0" }}><Th>פריט</Th><Th>כמות</Th><Th>יחידה</Th><Th>מחיר</Th><Th>סה״כ</Th></tr></thead>
+                          <thead><tr style={{ color: "#5F6B66", borderBottom: "1px solid #E3E9E5" }}><Th>פריט</Th><Th>כמות</Th><Th>יחידה</Th><Th>מחיר</Th><Th>סה״כ</Th></tr></thead>
                           <tbody>
                             {(d.items || []).map((item, i) => {
                               const prod = products.find(p => p.id === item.productId);
                               return (
-                                <tr key={i} style={{ borderBottom: "1px solid #e2e8f0" }}>
+                                <tr key={i} style={{ borderBottom: "1px solid #E3E9E5" }}>
                                   <Td style={{ fontWeight: 600 }}>{prod?.name || "—"}</Td>
                                   <Td>{item.qty}</Td>
-                                  <Td style={{ color: "#64748b" }}>{prod?.unit || "—"}</Td>
+                                  <Td style={{ color: "#5F6B66" }}>{prod?.unit || "—"}</Td>
                                   <Td>₪{fmt(item.price)}</Td>
-                                  <Td style={{ fontWeight: 700, color: "#cc0000" }}>₪{fmt(parseFloat(item.price || 0) * parseFloat(item.qty || 0))}</Td>
+                                  <Td style={{ fontWeight: 700, color: "#2E9E6B" }}>₪{fmt(parseFloat(item.price || 0) * parseFloat(item.qty || 0))}</Td>
                                 </tr>
                               );
                             })}
-                            <tr style={{ borderTop: "2px solid #e2e8f0", fontWeight: 700 }}>
-                              <Td colSpan={4} style={{ color: "#64748b" }}>סה״כ</Td>
-                              <Td style={{ color: "#cc0000", fontSize: 15 }}>₪{fmt(d.total)}</Td>
+                            <tr style={{ borderTop: "2px solid #E3E9E5", fontWeight: 700 }}>
+                              <Td colSpan={4} style={{ color: "#5F6B66" }}>סה״כ</Td>
+                              <Td style={{ color: "#2E9E6B", fontSize: 15 }}>₪{fmt(d.total)}</Td>
                             </tr>
                           </tbody>
                         </table>
                         <div style={{ display: "flex", gap: 8 }}>
-                          <Btn onClick={() => setEditDelivery({ ...d, items: d.items.map(i => ({ ...i })) })} style={{ background: "#64748b" }}>✏️ ערוך</Btn>
-                          <Btn onClick={() => { if (window.confirm("למחוק תעודה זו?")) { setDeliveries(p => p.filter(x => x.id !== d.id)); setExpandedDelivery(null); } }} style={{ background: "#ef4444" }}>🗑 מחק</Btn>
+                          <Btn onClick={() => setEditDelivery({ ...d, items: d.items.map(i => ({ ...i })) })} style={{ background: "#5F6B66" }}>✏️ ערוך</Btn>
+                          <Btn onClick={() => { if (window.confirm("למחוק תעודה זו?")) { setDeliveries(p => p.filter(x => x.id !== d.id)); setExpandedDelivery(null); } }} style={{ background: "#D9645C" }}>🗑 מחק</Btn>
                         </div>
                       </>
                     )}
@@ -3636,15 +2949,15 @@ function Expenses({ expenses, setExpenses }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       {/* Month selector */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
-        <span style={{ fontSize: 13, color: "#64748b" }}>📅 חודש:</span>
-        <input type="month" value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)} style={{ ...inputStyle, width: "auto" }} />
-        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: "#cc0000", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
-        {selectedMonth !== currentMonth && <span style={{ fontSize: 11, color: "#f59e0b", fontWeight: 600 }}>מציג {selectedMonth}</span>}
+      <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #E3E9E5", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
+        <span style={{ fontSize: 13, color: "#5F6B66" }}>📅 חודש:</span>
+        <MonthPicker value={selectedMonth} onChange={setSelectedMonth} />
+        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: "#23805A", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
+        {selectedMonth !== currentMonth && <span style={{ fontSize: 11, color: "#B8862B", fontWeight: 600 }}>מציג {selectedMonth}</span>}
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ color: "#888", fontSize: 13 }}>סה״כ הוצאות תפעול החודש: <span style={{ color: "#f87171", fontWeight: 700, fontSize: 16 }}>₪{fmt(totalMonth)}</span></div>
+        <div style={{ color: "#888", fontSize: 13 }}>סה״כ הוצאות תפעול החודש: <span style={{ color: "#D9645C", fontWeight: 700, fontSize: 16 }}>₪{fmt(totalMonth)}</span></div>
         <Btn onClick={() => setShowForm(!showForm)} style={showForm ? { background: "#666" } : {}}>{showForm ? "✕ סגור" : "+ הוצאה חדשה"}</Btn>
       </div>
 
@@ -3657,7 +2970,7 @@ function Expenses({ expenses, setExpenses }) {
             </select>
             <input value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} placeholder="תיאור (אופציונלי)" style={{ ...inputStyle, flex: 2 }} />
             <input type="number" value={form.amount} onChange={e => setForm(p => ({ ...p, amount: e.target.value }))} placeholder="סכום ₪" style={{ ...inputStyle, flex: 1, minWidth: 100 }} />
-            <Btn onClick={addExpense} style={{ background: "#22c55e" }}>💾 שמור</Btn>
+            <Btn onClick={addExpense} style={{ background: "#2E9E6B" }}>💾 שמור</Btn>
           </div>
         </Card>
       )}
@@ -3666,9 +2979,9 @@ function Expenses({ expenses, setExpenses }) {
         <Card title="סיכום לפי קטגוריה — חודש נוכחי">
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
             {byCategory.map(({ cat, total }) => (
-              <div key={cat} style={{ background: "#f1f5f9", borderRadius: 8, padding: "10px 16px", minWidth: 140 }}>
-                <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>{cat}</div>
-                <div style={{ fontWeight: 700, color: "#f87171", fontSize: 15 }}>₪{fmt(total)}</div>
+              <div key={cat} style={{ background: "#F1F6F3", borderRadius: 8, padding: "10px 16px", minWidth: 140 }}>
+                <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 4 }}>{cat}</div>
+                <div style={{ fontWeight: 700, color: "#D9645C", fontSize: 15 }}>₪{fmt(total)}</div>
               </div>
             ))}
           </div>
@@ -3679,14 +2992,14 @@ function Expenses({ expenses, setExpenses }) {
         {expenses.length === 0 && <div style={{ color: "#aaa", fontSize: 13 }}>אין הוצאות עדיין</div>}
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           {[...expenses].reverse().map(e => (
-            <div key={e.id} style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 8, padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div key={e.id} style={{ background: "#ffffff", border: "1px solid #E3E9E5", borderRadius: 8, padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
                 <div style={{ fontWeight: 700 }}>{e.category} {e.description ? `— ${e.description}` : ""}</div>
-                <div style={{ fontSize: 12, color: "#64748b" }}>{e.date}</div>
+                <div style={{ fontSize: 12, color: "#5F6B66" }}>{e.date}</div>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <span style={{ color: "#f87171", fontWeight: 800, fontSize: 15 }}>₪{fmt(e.amount)}</span>
-                <button onClick={() => delExpense(e.id)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 18 }}>×</button>
+                <span style={{ color: "#D9645C", fontWeight: 800, fontSize: 15 }}>₪{fmt(e.amount)}</span>
+                <button onClick={() => delExpense(e.id)} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 18 }}>×</button>
               </div>
             </div>
           ))}
@@ -3697,98 +3010,527 @@ function Expenses({ expenses, setExpenses }) {
 }
 
 
-function Notifications({ pending, setPending, suppliers, products, invoices, setInvoices, setSuppliers, setProducts }) {
-  const approve = (item) => {
-    approvePendingItem(item, suppliers, products, setSuppliers, setProducts, setInvoices, setPending);
-  };
+// ───────── קליטת תעודות ספקים: צילום → קריאה → שיוך למוצרים → בדיקות → אישור ─────────
+const newId = () => `${Date.now()}${Math.floor(Math.random() * 900 + 100)}`;
+const n2 = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+const DOC_LABEL = { invoice: "חשבונית", delivery: "תעודת משלוח" };
+const TONES = {
+  red: { background: "#FBECEA", color: "#B4433B" },
+  yellow: { background: "#FCF3D6", color: "#8A6410" },
+  blue: { background: "#E4EDF9", color: "#2F5FA8" },
+  green: { background: "#E7F4EC", color: "#1F7550" },
+  gray: { background: "#ECEEF0", color: "#5F6B66" },
+};
 
-  const reject = (id) => {
-    if (window.confirm("לדחות את החשבונית הזו?")) {
-      setPending(p => p.filter(x => x.id !== id));
+// מסמכים שנסרקו בגרסה הקודמת מומרים למבנה החדש כדי שיוצגו באותו מסך
+function normalizePending(item) {
+  if (item.v === 2) return item;
+  return {
+    ...item, v: 2, docType: "invoice",
+    supId: item.isNewSupplier ? "" : item.supId,
+    date: item.scanResult?.date || "", docNum: item.scanResult?.invoiceNum || "",
+    lines: (item.itemsAnalysis || []).map((i, k) => ({ id: String(k), name: i.name, unit: i.unit, qty: i.qty, price: i.price, productId: i.existingProd?.id || "", match: "sure" })),
+    pages: [],
+  };
+}
+
+function analyzeDoc(raw, { suppliers, products, invoices = [], deliveries = [], pending = [] }) {
+  const item = normalizePending(raw);
+  const sup = suppliers.find((s) => s.id === item.supId) || null;
+  const lines = (item.lines || []).map((l) => {
+    const prod = l.productId ? products.find((p) => p.id === l.productId) || null : null;
+    const qty = n2(l.qty), price = n2(l.price), base = prod ? n2(prod.basePrice) : 0;
+    const diff = prod && base > 0 && price > 0 ? ((price - base) / base) * 100 : 0;
+    const flags = [];
+    if (!prod) flags.push({ k: "new", t: "מוצר חדש", tone: "blue" });
+    else if (l.match === "maybe") flags.push({ k: "maybe", t: "לוודא שיוך", tone: "yellow" });
+    if (!(qty > 0)) flags.push({ k: "qty", t: "חסרה כמות", tone: "red" });
+    if (!(price > 0)) flags.push({ k: "price", t: "חסר מחיר", tone: "red" });
+    else if (l.priceFromBase) flags.push({ k: "base", t: "אין מחיר בתעודה, נלקח מחיר הבסיס", tone: "gray" });
+    if (diff > 5) flags.push({ k: "up", t: `יקר ב-${diff.toFixed(1)}% ממחיר הבסיס`, tone: "red" });
+    else if (diff < -5) flags.push({ k: "down", t: `זול ב-${Math.abs(diff).toFixed(1)}% ממחיר הבסיס`, tone: "green" });
+    const lt = n2(l.lineTotal);
+    if (lt > 0 && qty > 0 && price > 0 && !l.priceFromBase && Math.abs(qty * price - lt) > Math.max(0.06, lt * 0.005)) {
+      flags.push({ k: "math", t: `החשבון לא מסתדר: בתעודה רשום ₪${fmt(lt)}`, tone: "red" });
     }
-  };
+    if (l.unclear) flags.push({ k: "unclear", t: "קריאה לא ודאית", tone: "yellow" });
+    return { l, prod, qty, price, base, diff, flags, sum: qty * price };
+  });
+  const sum = lines.reduce((a, x) => a + x.sum, 0);
+  const docFlags = [];
+  if (!sup) docFlags.push({ k: "sup", t: item.supName ? `ספק חדש: ${item.supName}` : "לא זוהה ספק", tone: "blue" });
+  const num = String(item.docNum || "").trim();
+  if (!num) docFlags.push({ k: "num", t: "חסר מספר תעודה", tone: "yellow" });
+  if (num && sup) {
+    const same = (a) => String(a || "").trim() === num;
+    const dup = invoices.some((i) => i.supplierId === sup.id && same(i.invoiceNum))
+      || deliveries.some((d) => d.supplierId === sup.id && same(d.deliveryNum))
+      || pending.some((p) => { const q = normalizePending(p); return q.id !== item.id && q.supId === sup.id && same(q.docNum); });
+    if (dup) docFlags.push({ k: "dup", t: "תעודה עם המספר הזה כבר קיימת במערכת", tone: "red" });
+  }
+  const sub = n2(item.docSubtotal), tot = n2(item.docTotal);
+  const pricesOnDoc = lines.length > 0 && !lines.some((x) => x.l.priceFromBase);
+  if (pricesOnDoc && sum > 0) {
+    const gap = sub > 0 ? sum - sub : tot > 0 ? (sum * VAT - tot) / VAT : 0;
+    const limit = sub > 0 ? 1 : 1.5;
+    if (Math.abs(gap) > limit) {
+      const expected = sub > 0 ? sub : tot / VAT;
+      docFlags.push({ k: "sum", t: `סכום השורות ₪${fmt(sum)}, בתעודה ₪${fmt(expected)} לפני מע״מ${item.pageNote ? `. בתעודה רשום עמוד ${item.pageNote}, ייתכן שחסר עמוד` : ""}`, tone: "red" });
+    }
+  }
+  if (lines.length === 0) docFlags.push({ k: "empty", t: "לא נמצאו שורות", tone: "red" });
+  const quiet = { down: 1, base: 1 };
+  const reviewLines = lines.filter((x) => x.flags.some((f) => !quiet[f.k])).length;
+  const blocked = lines.length === 0 || lines.some((x) => !(x.qty > 0) || !(x.price > 0)) || (!sup && !String(item.supName || "").trim());
+  return { item, sup, lines, sum, docFlags, reviewLines, clean: docFlags.length === 0 && reviewLines === 0, blocked };
+}
 
-  if (pending.length === 0) {
-    return (
-      <Card title="🔔 התראות ממתינות לאישור">
-        <div style={{ textAlign: "center", color: "#64748b", padding: 40 }}>
-          <div style={{ fontSize: 48, marginBottom: 12 }}>✅</div>
-          <div style={{ fontSize: 16 }}>אין התראות — הכל מאושר!</div>
+function approveDoc(raw, { suppliers, products, setSuppliers, setProducts, setInvoices, setDeliveries, setPending }) {
+  const item = normalizePending(raw);
+  let sup = suppliers.find((s) => s.id === item.supId);
+  if (!sup) {
+    const name = String(item.supName || "ספק חדש").trim();
+    sup = suppliers.find((s) => s.name.trim() === name) || { id: newId(), name };
+    if (!suppliers.includes(sup)) { const created = sup; setSuppliers((p) => [...p, created]); }
+  }
+  let nextProducts = products;
+  const items = (item.lines || []).map((l) => {
+    const price = n2(l.price);
+    let prod = l.productId ? nextProducts.find((p) => p.id === l.productId) : null;
+    if (!prod) {
+      const name = String(l.newName || l.name || "מוצר").trim();
+      prod = nextProducts.find((p) => p.supplierId === sup.id && p.name.trim() === name);
+      if (!prod) {
+        prod = { id: newId(), supplierId: sup.id, name, unit: l.unit || "יחידה", basePrice: price };
+        nextProducts = [...nextProducts, prod];
+      }
+    } else if (l.updateBase && price > 0 && price !== n2(prod.basePrice)) {
+      const pid = prod.id;
+      nextProducts = nextProducts.map((p) => (p.id === pid ? { ...p, basePrice: price } : p));
+    }
+    return { id: newId(), productId: prod.id, price: String(price), qty: String(n2(l.qty)) };
+  });
+  if (nextProducts !== products) setProducts(nextProducts);
+  const total = items.reduce((a, i) => a + parseFloat(i.price) * parseFloat(i.qty), 0);
+  const rec = { id: newId(), supplierId: sup.id, date: item.date || today(), items, total, pages: item.pages || [] };
+  if (item.docType === "delivery") setDeliveries((p) => [...p, { ...rec, deliveryNum: item.docNum || "" }]);
+  else setInvoices((p) => [...p, { ...rec, invoiceNum: item.docNum || "" }]);
+  setPending((p) => p.filter((x) => x.id !== item.id));
+}
+
+// מבנה התשובה שהמודל מחויב להחזיר. כך שמות עם גרשיים (ק"ג, בע"מ) לא שוברים את הקריאה
+const DOC_TOOL = {
+  name: "save_document",
+  description: "שמירת תוכן תעודת ספק שנקראה מהצילום",
+  input_schema: {
+    type: "object",
+    properties: {
+      docType: { type: "string", enum: ["invoice", "delivery"] },
+      supplierId: { type: "string" },
+      supplierName: { type: "string" },
+      date: { type: "string", description: "YYYY-MM-DD" },
+      docNum: { type: "string" },
+      pageNote: { type: "string" },
+      items: { type: "array", items: { type: "object", properties: {
+        name: { type: "string" }, sku: { type: "string" }, unit: { type: "string" },
+        qty: { type: "number" }, price: { type: ["number", "null"] }, lineTotal: { type: ["number", "null"] },
+        productId: { type: "string" }, match: { type: "string", enum: ["sure", "maybe", "new"] }, unclear: { type: "boolean" },
+      }, required: ["name", "qty", "price", "match"] } },
+      subtotal: { type: ["number", "null"] },
+      total: { type: ["number", "null"] },
+      notes: { type: "string" },
+    },
+    required: ["docType", "supplierName", "date", "docNum", "items"],
+  },
+};
+
+// קריאת תעודה (עמוד אחד או יותר) והחזרת מסמך ממתין לאישור
+async function readSupplierDoc(files, { suppliers, products }) {
+  const pagesForAi = [];
+  const pagesToKeep = [];
+  for (const file of files) {
+    const big = await compressImage(file);
+    pagesForAi.push(big);
+    if (file.type !== "application/pdf") pagesToKeep.push(await compressImage(file, 1400, 0.72));
+  }
+  const catalog = suppliers.map((s) => ({
+    id: s.id, name: s.name,
+    products: products.filter((p) => p.supplierId === s.id).map((p) => ({ id: p.id, name: p.name, unit: p.unit })),
+  }));
+  const prompt = `אתה קורא תעודות ספקים של מסעדה בישראל: חשבוניות מס ותעודות משלוח. בתמונות המצורפות ${files.length > 1 ? `${files.length} עמודים של אותה תעודה` : "תעודה אחת"}. הצילום עשוי להיות מסובב, עקום או חלקי.
+
+הספקים והמוצרים שקיימים במערכת:
+${JSON.stringify(catalog)}
+
+מה לעשות:
+1. זהה את הספק. אם הוא קיים ברשימה (גם בשם מעט שונה) החזר את ה-id שלו ב-supplierId. אחרת השאר ריק.
+2. קבע סוג: "invoice" לחשבונית מס או חשבונית מס/קבלה, "delivery" לתעודת משלוח.
+3. קרא כל שורת פריט, בלי לדלג ובלי לאחד שורות.
+4. לכל שורה חפש את המוצר המתאים ברשימת המוצרים של אותו ספק בלבד, והחזר את ה-id שלו ב-productId.
+   match: "sure" כשזה בבירור אותו מוצר (אותו פריט, אותו גודל אריזה, אותו מותג). "maybe" כשזה דומה אבל יש הבדל בגודל, במשקל או במותג. "new" כשאין מוצר מתאים, ואז productId ריק.
+   אל תשייך מוצר רק בגלל מילה משותפת.
+5. qty היא הכמות. price הוא מחיר ליחידה לפני מע״מ ואחרי הנחת שורה. lineTotal הוא סך השורה כפי שרשום בתעודה.
+   אם בתעודה אין מחירים (נפוץ בתעודת משלוח) החזר null ב-price וב-lineTotal. לעולם אל תנחש מחיר.
+   אם המחירים בתעודה כוללים מע״מ, חלק אותם ב-1.18.
+6. בדוק לכל שורה ש-qty × price שווה ל-lineTotal. אם לא, קרא שוב את הספרות. אם עדיין לא מסתדר או שספרה מכוסה או מטושטשת, סמן unclear: true.
+7. subtotal הוא הסכום לפני מע״מ כפי שרשום בתעודה, total הוא הסכום לתשלום כולל מע״מ. מה שלא רשום: null.
+8. pageNote: אם רשום מספר עמוד מתוך כמה (למשל "1/2") החזר אותו, אחרת ריק.
+
+החזר את התוצאה דרך הכלי save_document בלבד.`;
+
+  const ask = async (extra) => {
+    const response = await fetch("/api/scan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-5-5",
+        max_tokens: 8000,
+        tools: [DOC_TOOL],
+        tool_choice: { type: "tool", name: "save_document" },
+        messages: [{ role: "user", content: [
+          ...pagesForAi.map((p) => ({ type: p.mediaType === "application/pdf" ? "document" : "image", source: { type: "base64", media_type: p.mediaType, data: p.base64 } })),
+          { type: "text", text: prompt + extra },
+        ] }],
+      }),
+    });
+    const rawText = await response.text();
+    let data;
+    try { data = JSON.parse(rawText); } catch { throw new Error(response.status === 413 ? "הקבצים גדולים מדי, נסה פחות עמודים" : `השרת החזיר תשובה לא תקינה (${response.status})`); }
+    if (data.error) throw new Error(data.error.message || String(data.error));
+    const tool = (data.content || []).find((b) => b.type === "tool_use" && b.input && Array.isArray(b.input.items));
+    if (tool) return { r: tool.input };
+    const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
+    const from = text.indexOf("{"), to = text.lastIndexOf("}");
+    if (from >= 0 && to > from) {
+      try { return { r: JSON.parse(text.slice(from, to + 1)) }; } catch { /* נופל לאבחון למטה */ }
+    }
+    const blocks = (data.content || []).map((b) => b.type).join(",") || "ריק";
+    return { why: `סיבת עצירה: ${data.stop_reason || "?"}, חלקים: ${blocks}, תשובה: ${text.slice(0, 160) || "ריקה"}` };
+  };
+  let got = await ask("");
+  if (!got.r) got = await ask("\n\nחשוב: החזר את התוצאה רק דרך הכלי save_document.");
+  if (!got.r) throw new Error("לא התקבלה קריאה תקינה. " + got.why);
+  const r = got.r;
+
+  let sup = suppliers.find((s) => s.id === r.supplierId);
+  const scanName = String(r.supplierName || "").trim();
+  if (!sup && scanName) {
+    const low = scanName.toLowerCase();
+    sup = suppliers.find((s) => s.name.trim().toLowerCase() === low)
+      || suppliers.find((s) => s.name.toLowerCase().includes(low) || low.includes(s.name.toLowerCase()));
+  }
+  const supProducts = sup ? products.filter((p) => p.supplierId === sup.id) : [];
+  const lines = (r.items || []).map((it) => {
+    let prod = supProducts.find((p) => p.id === it.productId);
+    if (!prod) {
+      const low = String(it.name || "").trim().toLowerCase();
+      prod = supProducts.find((p) => p.name.trim().toLowerCase() === low);
+    }
+    const scanned = n2(it.price);
+    const priceFromBase = !(scanned > 0) && !!prod && n2(prod.basePrice) > 0;
+    return {
+      id: newId(), name: String(it.name || "").trim(), sku: String(it.sku || ""), unit: it.unit || (prod && prod.unit) || "יחידה",
+      qty: String(it.qty ?? ""), price: priceFromBase ? String(prod.basePrice) : scanned > 0 ? String(scanned) : "",
+      lineTotal: n2(it.lineTotal) || null, productId: prod ? prod.id : "",
+      match: prod ? (it.match === "maybe" ? "maybe" : "sure") : "new",
+      priceFromBase, unclear: !!it.unclear,
+    };
+  });
+
+  const pages = [];
+  for (const p of pagesToKeep) {
+    if (p.base64.length > 950000) continue; // מגבלת גודל מסמך ב-Firestore
+    const pid = newId();
+    await save("nyh_img_" + pid, { data: p.base64, mediaType: p.mediaType });
+    pages.push(pid);
+  }
+  return {
+    id: newId(), v: 2, timestamp: new Date().toISOString(), status: "pending",
+    docType: r.docType === "delivery" ? "delivery" : "invoice",
+    supId: sup ? sup.id : "", supName: sup ? sup.name : scanName,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || "") ? r.date : today(), docNum: String(r.docNum || "").trim(),
+    pageNote: String(r.pageNote || ""), docSubtotal: n2(r.subtotal) || null, docTotal: n2(r.total) || null,
+    notes: String(r.notes || ""), lines, pages,
+  };
+}
+
+function Flag({ f }) {
+  return <span className="nyh-pill" style={{ ...TONES[f.tone], whiteSpace: "normal" }}>{f.t}</span>;
+}
+
+// הצילום המקורי: תמונות ממוזערות, לחיצה פותחת להשוואה מול השורות
+function DocPages({ ids = [], urls = [] }) {
+  const [imgs, setImgs] = useState(urls);
+  const [open, setOpen] = useState(null);
+  const [zoom, setZoom] = useState(false);
+  const key = ids.join(",");
+  useEffect(() => {
+    if (!key) return undefined;
+    let live = true;
+    Promise.all(key.split(",").map((id) => load("nyh_img_" + id))).then((res) => {
+      if (live) setImgs(res.filter(Boolean).map((x) => `data:${x.mediaType};base64,${x.data}`));
+    });
+    return () => { live = false; };
+  }, [key]);
+  if (imgs.length === 0) return null;
+  return (
+    <div className="nyh-pages">
+      {imgs.map((src, i) => (
+        <button key={i} type="button" onClick={() => { setOpen(i); setZoom(false); }} aria-label={`פתח את עמוד ${i + 1} של הצילום`}>
+          <img src={src} alt="" />
+        </button>
+      ))}
+      {open !== null && (
+        <div className="nyh-lightbox" onClick={() => setOpen(null)}>
+          <div className="nyh-lightbox-bar">
+            <button type="button" className="nyh-ghost" onClick={(e) => { e.stopPropagation(); setZoom((z) => !z); }}>{zoom ? "הקטן" : "הגדל"}</button>
+            <button type="button" className="nyh-ghost" onClick={() => setOpen(null)}>סגור</button>
+          </div>
+          <div className="nyh-lightbox-scroll">
+            <img src={imgs[open]} alt="צילום התעודה" onClick={(e) => { e.stopPropagation(); setZoom((z) => !z); }} style={zoom ? { width: "220%", maxWidth: "none", maxHeight: "none" } : {}} />
+          </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+function PendingDoc({ raw, ctx, setPending }) {
+  const a = analyzeDoc(raw, ctx);
+  const { item, sup, lines } = a;
+  const supProducts = sup ? ctx.products.filter((p) => p.supplierId === sup.id) : [];
+  const patch = (changes) => setPending((p) => p.map((x) => (x.id === item.id ? { ...normalizePending(x), ...changes } : x)));
+  const patchLine = (id, changes) => patch({ lines: item.lines.map((l) => (l.id === id ? { ...l, ...changes } : l)) });
+  const setProduct = (l, productId) => {
+    const prod = ctx.products.find((p) => p.id === productId);
+    const changes = { productId, match: productId ? "sure" : "new", updateBase: false };
+    if (prod && l.priceFromBase) changes.price = String(prod.basePrice);
+    if (prod && !(n2(l.price) > 0) && n2(prod.basePrice) > 0) { changes.price = String(prod.basePrice); changes.priceFromBase = true; }
+    patchLine(l.id, changes);
+  };
+  const setSupplier = (supId) => patch({ supId, lines: item.lines.map((l) => ({ ...l, productId: "", match: "new", updateBase: false })) });
+  const reject = () => { if (window.confirm("למחוק את התעודה הזו בלי לשמור?")) setPending((p) => p.filter((x) => x.id !== item.id)); };
+  const small = { ...inputStyle, padding: "7px 9px" };
+
+  return (
+    <div className="nyh-card nyh-doc">
+      <div className="nyh-doc-head">
+        <div>
+          <div className="nyh-card-title" style={{ margin: 0 }}>{DOC_LABEL[item.docType]} {item.docNum}</div>
+          <div style={{ color: T.mute, fontSize: 13, marginTop: 2 }}>{sup ? sup.name : item.supName || "ספק לא מזוהה"}</div>
+        </div>
+        {a.clean
+          ? <span className="nyh-pill" style={TONES.green}>הכול תקין</span>
+          : <span className="nyh-pill" style={TONES.yellow}>{a.reviewLines > 0 ? `${a.reviewLines} שורות לבדיקה` : "לבדיקה"}</span>}
+      </div>
+
+      {a.docFlags.length > 0 && <div className="nyh-flags" style={{ marginBottom: 12 }}>{a.docFlags.map((f) => <Flag key={f.k} f={f} />)}</div>}
+      <DocPages ids={item.pages} />
+
+      <div className="nyh-doc-fields">
+        <label><span>ספק</span>
+          <select value={sup ? sup.id : ""} onChange={(e) => setSupplier(e.target.value)} style={small}>
+            <option value="">ספק חדש</option>
+            {ctx.suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        </label>
+        {!sup && <label><span>שם הספק החדש</span><input value={item.supName || ""} onChange={(e) => patch({ supName: e.target.value })} style={small} /></label>}
+        <label><span>סוג</span>
+          <select value={item.docType} onChange={(e) => patch({ docType: e.target.value })} style={small}>
+            <option value="invoice">חשבונית</option>
+            <option value="delivery">תעודת משלוח</option>
+          </select>
+        </label>
+        <label><span>מספר</span><input value={item.docNum || ""} onChange={(e) => patch({ docNum: e.target.value })} style={small} /></label>
+        <label><span>תאריך</span><input type="date" value={item.date || ""} onChange={(e) => patch({ date: e.target.value })} style={small} /></label>
+      </div>
+
+      <div className="nyh-dl nyh-dl-head"><span>מוצר במערכת</span><span>כמות</span><span>מחיר ליחידה</span><span>סה״כ</span></div>
+      {lines.map(({ l, prod, base, diff, flags, sum }) => (
+        <div key={l.id} className="nyh-dl">
+          <div className="nyh-dl-main">
+            <div className="nyh-dl-name">{l.name}{l.sku ? <small> מק״ט {l.sku}</small> : null}</div>
+            <select value={prod ? prod.id : ""} onChange={(e) => setProduct(l, e.target.value)} style={small} aria-label="שיוך למוצר במערכת">
+              <option value="">מוצר חדש</option>
+              {supProducts.map((p) => <option key={p.id} value={p.id}>{p.name} · ₪{fmt(p.basePrice)}</option>)}
+            </select>
+            {!prod && <input value={l.newName ?? l.name} onChange={(e) => patchLine(l.id, { newName: e.target.value })} style={{ ...small, marginTop: 6 }} aria-label="שם המוצר החדש" />}
+          </div>
+          <label><span>כמות</span><input type="number" inputMode="decimal" value={l.qty} onChange={(e) => patchLine(l.id, { qty: e.target.value })} style={small} /></label>
+          <label><span>מחיר</span><input type="number" inputMode="decimal" value={l.price} onChange={(e) => patchLine(l.id, { price: e.target.value, priceFromBase: false })} style={small} /></label>
+          <div className="nyh-dl-sum">₪{fmt(sum)}</div>
+          {(flags.length > 0 || (prod && Math.abs(diff) > 0.05)) && (
+            <div className="nyh-flags nyh-dl-flags">
+              {flags.map((f) => <Flag key={f.k} f={f} />)}
+              {prod && base > 0 && Math.abs(diff) > 0.05 && !l.priceFromBase && (
+                <label className="nyh-check">
+                  <input type="checkbox" checked={!!l.updateBase} onChange={(e) => patchLine(l.id, { updateBase: e.target.checked })} />
+                  עדכן מחיר בסיס מ-₪{fmt(base)} ל-₪{fmt(l.price)}
+                </label>
+              )}
+            </div>
+          )}
+        </div>
+      ))}
+
+      <div className="nyh-doc-foot">
+        <div>
+          <div style={{ fontSize: 13, color: T.mute }}>סה״כ לפני מע״מ</div>
+          <div style={{ fontSize: 22, fontWeight: 700 }}>₪{fmt(a.sum)}</div>
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button type="button" className="nyh-ghost" onClick={reject}>מחק</button>
+          <button type="button" className="nyh-btn" disabled={a.blocked} style={a.blocked ? { opacity: 0.45, cursor: "not-allowed" } : {}} onClick={() => approveDoc(item, { ...ctx, setPending })}>אשר ושמור</button>
+        </div>
+      </div>
+      {a.blocked && <div style={{ color: "#B4433B", fontSize: 13, marginTop: 8 }}>כדי לאשר צריך כמות ומחיר בכל שורה.</div>}
+    </div>
+  );
+}
+
+function DocIntake({ suppliers, products, invoices, deliveries, pending, setPending, onReview }) {
+  const [files, setFiles] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [lastId, setLastId] = useState(null);
+  const previews = useRef([]);
+  const addFiles = (list) => {
+    const picked = Array.from(list || []);
+    if (picked.length === 0) return;
+    setError(""); setLastId(null);
+    setFiles((prev) => [...prev, ...picked.map((file) => ({ file, url: file.type === "application/pdf" ? "" : URL.createObjectURL(file) }))].slice(0, 4));
+  };
+  useEffect(() => { previews.current = files; }, [files]);
+  useEffect(() => () => { previews.current.forEach((f) => f.url && URL.revokeObjectURL(f.url)); }, []);
+  const read = async () => {
+    setBusy(true); setError("");
+    try {
+      const item = await readSupplierDoc(files.map((f) => f.file), { suppliers, products });
+      setPending((p) => [...p, item]);
+      setLastId(item.id);
+      setFiles([]);
+    } catch (e) {
+      setError(e.message || "הקריאה נכשלה");
+    }
+    setBusy(false);
+  };
+  const last = lastId ? pending.find((p) => p.id === lastId) : null;
+  const a = last ? analyzeDoc(last, { suppliers, products, invoices, deliveries, pending }) : null;
+  const waiting = pending.length;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 720 }}>
+      <div className="nyh-card">
+        <div className="nyh-card-title">צילום תעודה מספק</div>
+        <div style={{ color: T.mute, fontSize: 14, marginBottom: 14 }}>חשבונית או תעודת משלוח, תעודה אחת בכל פעם. אם יש לה כמה עמודים, הוסף את כולם לפני הקריאה.</div>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <label className="nyh-btn" style={{ cursor: "pointer", opacity: busy ? 0.5 : 1 }}>
+            צלם עכשיו
+            <input type="file" accept="image/*" capture="environment" style={{ display: "none" }} disabled={busy} onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+          </label>
+          <label className="nyh-ghost" style={{ cursor: "pointer", opacity: busy ? 0.5 : 1 }}>
+            בחר מהגלריה או קובץ
+            <input type="file" accept="image/*,application/pdf" multiple style={{ display: "none" }} disabled={busy} onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+          </label>
+        </div>
+
+        {files.length > 0 && (
+          <>
+            <div className="nyh-pages" style={{ marginTop: 16 }}>
+              {files.map((f, i) => (
+                <div key={i} className="nyh-page-pick">
+                  {f.url ? <img src={f.url} alt={`עמוד ${i + 1}`} /> : <div className="nyh-page-pdf">PDF</div>}
+                  {!busy && <button type="button" onClick={() => setFiles((p) => p.filter((_, k) => k !== i))} aria-label={`הסר את עמוד ${i + 1}`}>×</button>}
+                </div>
+              ))}
+            </div>
+            <button type="button" className="nyh-btn" style={{ marginTop: 14, opacity: busy ? 0.6 : 1 }} disabled={busy} onClick={read}>
+              {busy ? "קורא את התעודה, כחצי דקה" : files.length > 1 ? `קרא את התעודה (${files.length} עמודים)` : "קרא את התעודה"}
+            </button>
+          </>
+        )}
+        {error && <div style={{ ...TONES.red, borderRadius: 8, padding: "10px 12px", marginTop: 14, fontSize: 14 }}>הקריאה נכשלה: {error}</div>}
+      </div>
+
+      {a && (
+        <div className="nyh-card">
+          <div className="nyh-doc-head">
+            <div>
+              <div className="nyh-card-title" style={{ margin: 0 }}>נקלט: {DOC_LABEL[a.item.docType]} {a.item.docNum}</div>
+              <div style={{ color: T.mute, fontSize: 13, marginTop: 2 }}>{a.sup ? a.sup.name : a.item.supName || "ספק לא מזוהה"} · {a.item.date}</div>
+            </div>
+            <span className="nyh-pill" style={a.clean ? TONES.green : TONES.yellow}>{a.clean ? "הכול תקין" : "יש מה לבדוק"}</span>
+          </div>
+          <div style={{ fontSize: 15, marginBottom: 10 }}>{a.lines.length === 1 ? "שורה אחת" : `${a.lines.length} שורות`}, ₪{fmt(a.sum)} לפני מע״מ. ממתין לאישור.</div>
+          <div className="nyh-flags">
+            {a.docFlags.map((f) => <Flag key={f.k} f={f} />)}
+            {a.lines.flatMap((x) => x.flags.filter((f) => f.k !== "base").map((f) => <Flag key={x.l.id + f.k} f={{ ...f, t: `${x.l.name}: ${f.t}` }} />))}
+          </div>
+        </div>
+      )}
+
+      {onReview && waiting > 0 && (
+        <button type="button" className="nyh-ghost" style={{ alignSelf: "flex-start" }} onClick={onReview}>
+          {waiting === 1 ? "תעודה אחת ממתינה לאישור" : `${waiting} תעודות ממתינות לאישור`}, מעבר לבדיקה
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Notifications({ pending, setPending, suppliers, products, invoices, setInvoices, deliveries = [], setDeliveries, setSuppliers, setProducts, settings, setSettings }) {
+  const priceAlerts = getPriceAlerts(invoices, products, settings);
+  const dismiss = (keys) => setSettings((prev) => ({ ...prev, dismissedAlerts: [...new Set([...((prev && prev.dismissedAlerts) || []), ...keys])] }));
+  const ctx = { suppliers, products, invoices, deliveries, pending, setSuppliers, setProducts, setInvoices, setDeliveries };
+  const cleanDocs = pending.filter((raw) => { const a = analyzeDoc(raw, ctx); return a.clean && !a.blocked; });
+  const approveClean = () => cleanDocs.forEach((raw) => approveDoc(raw, { ...ctx, setPending }));
+
+  if (pending.length === 0 && priceAlerts.length === 0) {
+    return (
+      <Card title="אין התראות פתוחות">
+        <div style={{ color: T.mute, padding: "8px 0 4px" }}>תעודות שמחכות לאישור וחריגות מחיר יופיעו כאן.</div>
       </Card>
     );
   }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ background: "#fff5f5", border: "1px solid #ef4444", borderRadius: 10, padding: "12px 18px", color: "#f87171", fontWeight: 700, fontSize: 14 }}>
-        🔔 {pending.length} חשבונית/ות ממתינות לאישורך
-      </div>
+      {pending.length > 0 && (
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <div style={{ fontWeight: 700, fontSize: 16 }}>{pending.length === 1 ? "תעודה אחת מחכה לאישור" : `${pending.length} תעודות מחכות לאישור`}</div>
+          {cleanDocs.length > 1 && <button type="button" className="nyh-ghost" onClick={approveClean}>אשר את {cleanDocs.length} התקינות</button>}
+        </div>
+      )}
 
-      {pending.map((item) => {
-        const newProds = item.itemsAnalysis?.filter(i => i.isNew) || [];
-        const alertProds = item.itemsAnalysis?.filter(i => i.hasAlert) || [];
-        const total = (item.itemsAnalysis || []).reduce((a, i) => a + parseFloat(i.price) * parseFloat(i.qty), 0);
+      {pending.map((raw) => <PendingDoc key={raw.id} raw={raw} ctx={ctx} setPending={setPending} />)}
 
-        return (
-          <Card key={item.id} title={`📋 חשבונית — ${item.supName} | ${item.scanResult?.date || ""}`}>
-            {/* Flags */}
-            <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
-              {item.isNewSupplier && (
-                <span style={{ background: "#fff1f1", color: "#1e293b", border: "1px solid #cc0000", borderRadius: 6, padding: "3px 10px", fontSize: 12, fontWeight: 700 }}>
-                  🆕 ספק חדש: {item.supName}
-                </span>
-              )}
-              {newProds.map((p, i) => (
-                <span key={i} style={{ background: "#f0fdf4", color: "#22c55e", border: "1px solid #16a34a", borderRadius: 6, padding: "3px 10px", fontSize: 12, fontWeight: 700 }}>
-                  🆕 מוצר חדש: {p.name}
-                </span>
-              ))}
-              {alertProds.map((p, i) => (
-                <span key={i} style={{ background: "#fff5f5", color: "#f87171", border: "1px solid #ef4444", borderRadius: 6, padding: "3px 10px", fontSize: 12, fontWeight: 700 }}>
-                  ⚠️ חריגת מחיר: {p.name} (+{p.priceDiff?.toFixed(1)}%)
-                </span>
-              ))}
-            </div>
-
-            {/* Items table */}
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, marginBottom: 14 }}>
-              <thead>
-                <tr style={{ color: "#64748b", borderBottom: "1px solid #cbd5e1" }}>
-                  <Th>פריט</Th><Th>כמות</Th><Th>יחידה</Th><Th>מחיר</Th><Th>סה״כ</Th><Th>סטטוס</Th>
+      {priceAlerts.length > 0 && (
+        <div className="nyh-card">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
+            <div className="nyh-card-title" style={{ margin: 0 }}>חריגות מחיר ({priceAlerts.length})</div>
+            {priceAlerts.length > 1 && (
+              <button className="nyh-ghost" onClick={() => { if (window.confirm(`להסיר את כל ${priceAlerts.length} ההתראות?`)) dismiss(priceAlerts.map(alertKey)); }}>הסר הכול</button>
+            )}
+          </div>
+          <div style={{ color: T.mute, fontSize: 13, marginBottom: 10 }}>פריטים שנקנו ביותר מ-5% מעל מחיר הבסיס. התראה שהוסרה לא חוזרת.</div>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead><tr><Th>תאריך</Th><Th>ספק</Th><Th>פריט</Th><Th>מחיר בסיס</Th><Th>מחיר בחשבונית</Th><Th>חריגה</Th><Th></Th></tr></thead>
+            <tbody>
+              {priceAlerts.map((a) => (
+                <tr key={alertKey(a)} style={{ borderBottom: `1px solid ${T.line}` }}>
+                  <Td>{a.inv.date}</Td>
+                  <Td>{suppliers.find((s) => s.id === a.inv.supplierId)?.name || "—"}</Td>
+                  <Td style={{ fontWeight: 600 }}>{a.prod.name}</Td>
+                  <Td>₪{fmt(a.prod.basePrice)}</Td>
+                  <Td>₪{fmt(a.item.price)}</Td>
+                  <Td><span className="nyh-pill" style={{ background: T.redBg, color: "#B4433B" }}>+{a.diff.toFixed(1)}%</span></Td>
+                  <Td style={{ textAlign: "left" }}><button className="nyh-ghost" onClick={() => dismiss([alertKey(a)])}>הסר</button></Td>
                 </tr>
-              </thead>
-              <tbody>
-                {(item.itemsAnalysis || []).map((p, i) => (
-                  <tr key={i} style={{ borderBottom: "1px solid #e2e8f0", background: p.isNew ? "#f0fdf4" : p.hasAlert ? "#fff5f5" : "transparent" }}>
-                    <Td style={{ fontWeight: p.isNew || p.hasAlert ? 700 : 400 }}>{p.name}</Td>
-                    <Td>{p.qty}</Td>
-                    <Td style={{ color: "#64748b" }}>{p.unit}</Td>
-                    <Td style={{ color: p.hasAlert ? "#f87171" : "#0369a1" }}>₪{fmt(p.price)}</Td>
-                    <Td style={{ color: "#1e293b" }}>₪{fmt(p.price * p.qty)}</Td>
-                    <Td>
-                      {p.isNew && <span style={{ color: "#22c55e", fontSize: 11, fontWeight: 700 }}>🆕 חדש</span>}
-                      {p.hasAlert && <span style={{ color: "#ef4444", fontSize: 11, fontWeight: 700 }}>⚠️ +{p.priceDiff?.toFixed(1)}%</span>}
-                      {!p.isNew && !p.hasAlert && <span style={{ color: "#64748b", fontSize: 11 }}>✓ תקין</span>}
-                    </Td>
-                  </tr>
-                ))}
-                <tr style={{ borderTop: "2px solid #cbd5e1", fontWeight: 700 }}>
-                  <Td colSpan={4} style={{ color: "#64748b" }}>סה״כ חשבונית</Td>
-                  <Td style={{ color: "#22c55e" }}>₪{fmt(total)}</Td>
-                  <Td></Td>
-                </tr>
-              </tbody>
-            </table>
-
-            {/* Actions */}
-            <div style={{ display: "flex", gap: 10 }}>
-              <Btn onClick={() => approve(item)} style={{ background: "#22c55e" }}>✅ אשר ושמור</Btn>
-              <Btn onClick={() => reject(item.id)} style={{ background: "#ef4444" }}>❌ דחה</Btn>
-            </div>
-          </Card>
-        );
-      })}
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
@@ -3858,19 +3600,19 @@ function CashDeposits({ cashDeposits, setCashDeposits, sales, employees = [] }) 
 
       {/* KPI row */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
-        <KpiCard label="💵 סה״כ הוצא מהקופה החודש" value={`₪${fmt(totalWithdrawn)}`} accent="#cc0000" />
-        <KpiCard label="🏦 סה״כ הופקד בבנק החודש" value={`₪${fmt(totalDeposited)}`} accent="#22c55e" />
-        <KpiCard label="⏳ ממתין להפקדה (צבר)" value={`₪${fmt(cumulativePending)}`} accent={cumulativePending > 0 ? "#f59e0b" : "#22c55e"} sub="כולל חודשים קודמים" />
-        <KpiCard label="👷 משכורות ששולמו" value={`₪${fmt(totalSalaries)}`} accent="#7c3aed" sub={`${monthSalaries.length} תשלומים`} />
+        <KpiCard label="💵 סה״כ הוצא מהקופה החודש" value={`₪${fmt(totalWithdrawn)}`} accent="#2E9E6B" />
+        <KpiCard label="🏦 סה״כ הופקד בבנק החודש" value={`₪${fmt(totalDeposited)}`} accent="#2E9E6B" />
+        <KpiCard label="⏳ ממתין להפקדה (צבר)" value={`₪${fmt(cumulativePending)}`} accent={cumulativePending > 0 ? "#B8862B" : "#2E9E6B"} sub="כולל חודשים קודמים" />
+        <KpiCard label="👷 משכורות ששולמו" value={`₪${fmt(totalSalaries)}`} accent="#9A6FB8" sub={`${monthSalaries.length} תשלומים`} />
         <KpiCard
           label="📊 הפרש: הופקד vs. הוצא"
-          accent={Math.abs(gap) < 5 ? "#22c55e" : gap < 0 ? "#ef4444" : "#f59e0b"}
+          accent={Math.abs(gap) < 5 ? "#2E9E6B" : gap < 0 ? "#D9645C" : "#B8862B"}
           value={
             <div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: Math.abs(gap) < 5 ? "#22c55e" : gap < 0 ? "#ef4444" : "#f59e0b" }}>
+              <div style={{ fontSize: 20, fontWeight: 800, color: Math.abs(gap) < 5 ? "#2E9E6B" : gap < 0 ? "#D9645C" : "#B8862B" }}>
                 {gap >= 0 ? "+" : ""}₪{fmt(gap)}
               </div>
-              <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>
+              <div style={{ fontSize: 11, color: "#5F6B66", marginTop: 2 }}>
                 {Math.abs(gap) < 5 ? "✓ כל הכסף הגיע לבנק" : gap < 0 ? "⚠ חסר בבנק" : "⚠ הופקד יותר מהוצא"}
               </div>
             </div>
@@ -3882,52 +3624,52 @@ function CashDeposits({ cashDeposits, setCashDeposits, sales, employees = [] }) 
       {/* Salary form */}
       <Card title="👷 תשלום משכורת במזומן">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: showSalary ? 14 : 0 }}>
-          <div style={{ fontSize: 13, color: "#64748b" }}>רשום תשלום משכורת שניתן במזומן לעובד</div>
-          <Btn onClick={() => setShowSalary(!showSalary)} style={{ background: showSalary ? "#94a3b8" : "#7c3aed" }}>{showSalary ? "✕ סגור" : "+ תשלום משכורת"}</Btn>
+          <div style={{ fontSize: 13, color: "#5F6B66" }}>רשום תשלום משכורת שניתן במזומן לעובד</div>
+          <Btn onClick={() => setShowSalary(!showSalary)} style={{ background: showSalary ? "#93A09A" : "#9A6FB8" }}>{showSalary ? "✕ סגור" : "+ תשלום משכורת"}</Btn>
         </div>
         {showSalary && (
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
             <div style={{ flex: 1, minWidth: 130 }}>
-              <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>תאריך</div>
+              <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 4 }}>תאריך</div>
               <input type="date" value={salaryForm.date} onChange={e => setSalaryForm(f => ({ ...f, date: e.target.value }))} style={inputStyle} />
             </div>
             <div style={{ flex: 2, minWidth: 150 }}>
-              <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>עובד</div>
+              <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 4 }}>עובד</div>
               <select value={salaryForm.employeeId} onChange={e => setSalaryForm(f => ({ ...f, employeeId: e.target.value }))} style={inputStyle}>
                 <option value="">— בחר עובד —</option>
                 {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
               </select>
             </div>
             <div style={{ flex: 1, minWidth: 110 }}>
-              <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>סכום ₪</div>
+              <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 4 }}>סכום ₪</div>
               <input type="number" value={salaryForm.amount} onChange={e => setSalaryForm(f => ({ ...f, amount: e.target.value }))} placeholder="5000" style={inputStyle} />
             </div>
             <div style={{ flex: 2, minWidth: 150 }}>
-              <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>הערה (אופציונלי)</div>
+              <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 4 }}>הערה (אופציונלי)</div>
               <input value={salaryForm.note} onChange={e => setSalaryForm(f => ({ ...f, note: e.target.value }))} placeholder="משכורת אפריל..." style={inputStyle} />
             </div>
-            <Btn onClick={addSalary} style={{ background: "#7c3aed" }}>💾 שמור</Btn>
+            <Btn onClick={addSalary} style={{ background: "#9A6FB8" }}>💾 שמור</Btn>
           </div>
         )}
         {/* Salary history */}
         {monthSalaries.length > 0 && (
           <div style={{ marginTop: 14 }}>
-            <div style={{ fontSize: 12, color: "#7c3aed", fontWeight: 700, marginBottom: 8 }}>תשלומי משכורת החודש</div>
+            <div style={{ fontSize: 12, color: "#9A6FB8", fontWeight: 700, marginBottom: 8 }}>תשלומי משכורת החודש</div>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-              <thead><tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}><Th>תאריך</Th><Th>עובד</Th><Th>סכום</Th><Th>הערה</Th><Th></Th></tr></thead>
+              <thead><tr style={{ borderBottom: "1px solid #E3E9E5", color: "#5F6B66" }}><Th>תאריך</Th><Th>עובד</Th><Th>סכום</Th><Th>הערה</Th><Th></Th></tr></thead>
               <tbody>
                 {monthSalaries.map(d => (
-                  <tr key={d.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                    <Td style={{ color: "#64748b" }}>{d.date}</Td>
+                  <tr key={d.id} style={{ borderBottom: "1px solid #F1F6F3" }}>
+                    <Td style={{ color: "#5F6B66" }}>{d.date}</Td>
                     <Td style={{ fontWeight: 700 }}>{d.employeeName || "—"}</Td>
-                    <Td style={{ color: "#7c3aed", fontWeight: 700 }}>₪{fmt(d.amount)}</Td>
-                    <Td style={{ color: "#64748b" }}>{d.note || "—"}</Td>
-                    <Td><button onClick={() => setCashDeposits(p => p.filter(x => x.id !== d.id))} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 15 }}>×</button></Td>
+                    <Td style={{ color: "#9A6FB8", fontWeight: 700 }}>₪{fmt(d.amount)}</Td>
+                    <Td style={{ color: "#5F6B66" }}>{d.note || "—"}</Td>
+                    <Td><button onClick={() => setCashDeposits(p => p.filter(x => x.id !== d.id))} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 15 }}>×</button></Td>
                   </tr>
                 ))}
-                <tr style={{ borderTop: "2px solid #e2e8f0", fontWeight: 700 }}>
-                  <Td colSpan={2} style={{ color: "#64748b" }}>סה״כ</Td>
-                  <Td style={{ color: "#7c3aed" }}>₪{fmt(totalSalaries)}</Td>
+                <tr style={{ borderTop: "2px solid #E3E9E5", fontWeight: 700 }}>
+                  <Td colSpan={2} style={{ color: "#5F6B66" }}>סה״כ</Td>
+                  <Td style={{ color: "#9A6FB8" }}>₪{fmt(totalSalaries)}</Td>
                   <Td colSpan={2}></Td>
                 </tr>
               </tbody>
@@ -3939,34 +3681,34 @@ function CashDeposits({ cashDeposits, setCashDeposits, sales, employees = [] }) 
       <Card title="💵 רישום הוצאת מזומן מהקופה">
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div style={{ flex: 1, minWidth: 130 }}>
-            <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>תאריך</div>
+            <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 4 }}>תאריך</div>
             <input type="date" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} style={inputStyle} />
           </div>
           <div style={{ flex: 1, minWidth: 120 }}>
-            <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>💵 סכום שהוצא מהקופה ₪ *</div>
+            <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 4 }}>💵 סכום שהוצא מהקופה ₪ *</div>
             <input type="number" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0" style={inputStyle} />
           </div>
           <div style={{ flex: 1, minWidth: 120 }}>
-            <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>🏦 סכום שהגיע לבנק ₪</div>
+            <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 4 }}>🏦 סכום שהגיע לבנק ₪</div>
             <input type="number" value={form.bankAmount} onChange={e => setForm(f => ({ ...f, bankAmount: e.target.value }))} placeholder="אם כבר הופקד" style={inputStyle} />
           </div>
           <div style={{ flex: 2, minWidth: 160 }}>
-            <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>הערה</div>
+            <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 4 }}>הערה</div>
             <input value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} placeholder="לדוגמה: עילי הפקיד" style={inputStyle} />
           </div>
-          <Btn onClick={addDeposit} style={{ background: "#cc0000", marginBottom: 1 }}>+ הוסף</Btn>
+          <Btn onClick={addDeposit} style={{ background: "#23805A", marginBottom: 1 }}>+ הוסף</Btn>
         </div>
       </Card>
 
       {/* Deposits list */}
       <Card title="📋 רשימת הוצאות והפקדות">
         {sortedDeposits.length === 0 && (
-          <div style={{ color: "#64748b", fontSize: 13, padding: 20, textAlign: "center" }}>אין רשומות עדיין</div>
+          <div style={{ color: "#5F6B66", fontSize: 13, padding: 20, textAlign: "center" }}>אין רשומות עדיין</div>
         )}
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           {sortedDeposits.length > 0 && (
             <thead>
-              <tr style={{ borderBottom: "1px solid #e2e8f0" }}>
+              <tr style={{ borderBottom: "1px solid #E3E9E5" }}>
                 <Th>תאריך</Th>
                 <Th>הוצא מהקופה</Th>
                 <Th>הגיע לבנק</Th>
@@ -3986,7 +3728,7 @@ function CashDeposits({ cashDeposits, setCashDeposits, sales, employees = [] }) 
               const isEdit = editId === d.id;
 
               return (
-                <tr key={d.id} style={{ borderBottom: "1px solid #e2e8f0", background: isEdit ? "#fff8f8" : "transparent" }}>
+                <tr key={d.id} style={{ borderBottom: "1px solid #E3E9E5", background: isEdit ? "#F3FAF6" : "transparent" }}>
                   {isEdit ? (
                     <>
                       <Td><input type="date" value={editVals.date} onChange={e => setEditVals(p => ({ ...p, date: e.target.value }))} style={{ ...inputStyle, width: 130 }} /></Td>
@@ -3997,34 +3739,34 @@ function CashDeposits({ cashDeposits, setCashDeposits, sales, employees = [] }) 
                       <Td><input value={editVals.note} onChange={e => setEditVals(p => ({ ...p, note: e.target.value }))} style={{ ...inputStyle, width: 160 }} /></Td>
                       <Td>
                         <div style={{ display: "flex", gap: 6 }}>
-                          <button onClick={() => saveEdit(d.id)} style={{ background: "#22c55e", color: "#fff", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>✓</button>
-                          <button onClick={() => setEditId(null)} style={{ background: "#e2e8f0", color: "#64748b", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>✕</button>
+                          <button onClick={() => saveEdit(d.id)} style={{ background: "#2E9E6B", color: "#fff", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>✓</button>
+                          <button onClick={() => setEditId(null)} style={{ background: "#E3E9E5", color: "#5F6B66", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>✕</button>
                         </div>
                       </Td>
                     </>
                   ) : (
                     <>
-                      <Td style={{ color: "#64748b" }}>{d.date}</Td>
-                      <Td style={{ fontWeight: 700, color: "#cc0000" }}>₪{fmt(withdrawn)}</Td>
-                      <Td style={{ fontWeight: 700, color: banked > 0 ? "#22c55e" : "#94a3b8" }}>
+                      <Td style={{ color: "#5F6B66" }}>{d.date}</Td>
+                      <Td style={{ fontWeight: 700, color: "#2E9E6B" }}>₪{fmt(withdrawn)}</Td>
+                      <Td style={{ fontWeight: 700, color: banked > 0 ? "#2E9E6B" : "#93A09A" }}>
                         {banked > 0 ? `₪${fmt(banked)}` : "—"}
                       </Td>
-                      <Td style={{ color: diff === null ? "#94a3b8" : isOk ? "#22c55e" : "#ef4444", fontWeight: diff !== null ? 700 : 400 }}>
+                      <Td style={{ color: diff === null ? "#93A09A" : isOk ? "#2E9E6B" : "#D9645C", fontWeight: diff !== null ? 700 : 400 }}>
                         {diff === null ? "—" : `${diff >= 0 ? "+" : ""}₪${fmt(diff)}`}
                       </Td>
                       <Td>
                         {!d.bankAmount
-                          ? <span style={{ background: "#fffbeb", color: "#f59e0b", border: "1px solid #f59e0b", borderRadius: 6, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>⏳ ממתין</span>
+                          ? <span style={{ background: "#FCF4D9", color: "#B8862B", border: "1px solid #B8862B", borderRadius: 6, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>⏳ ממתין</span>
                           : isOk
-                            ? <span style={{ background: "#f0fdf4", color: "#22c55e", border: "1px solid #22c55e", borderRadius: 6, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>✓ תקין</span>
-                            : <span style={{ background: "#fff5f5", color: "#ef4444", border: "1px solid #ef4444", borderRadius: 6, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>⚠ פער</span>
+                            ? <span style={{ background: "#E7F4EC", color: "#2E9E6B", border: "1px solid #2E9E6B", borderRadius: 6, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>✓ תקין</span>
+                            : <span style={{ background: "#FBECEA", color: "#D9645C", border: "1px solid #D9645C", borderRadius: 6, padding: "2px 8px", fontSize: 11, fontWeight: 700 }}>⚠ פער</span>
                         }
                       </Td>
-                      <Td style={{ color: "#64748b" }}>{d.note || "—"}</Td>
+                      <Td style={{ color: "#5F6B66" }}>{d.note || "—"}</Td>
                       <Td>
                         <div style={{ display: "flex", gap: 6 }}>
-                          <button onClick={() => { setEditId(d.id); setEditVals({ date: d.date, amount: d.amount, bankAmount: d.bankAmount || "", note: d.note || "" }); }} style={{ background: "none", border: "none", color: "#64748b", cursor: "pointer", fontSize: 13 }}>✏️</button>
-                          <button onClick={() => deleteDeposit(d.id)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 15 }}>×</button>
+                          <button onClick={() => { setEditId(d.id); setEditVals({ date: d.date, amount: d.amount, bankAmount: d.bankAmount || "", note: d.note || "" }); }} style={{ background: "none", border: "none", color: "#5F6B66", cursor: "pointer", fontSize: 13 }}>✏️</button>
+                          <button onClick={() => deleteDeposit(d.id)} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 15 }}>×</button>
                         </div>
                       </Td>
                     </>
@@ -4039,7 +3781,7 @@ function CashDeposits({ cashDeposits, setCashDeposits, sales, employees = [] }) 
   );
 }
 
-function Settings({ settings, setSettings, inventoryCategories, setInventoryCategories, suppliers, setSuppliers, valuSettings = {}, setValuSettings }) {
+function Settings({ settings, setSettings }) {
   const [form, setForm] = useState(settings);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -4047,14 +3789,14 @@ function Settings({ settings, setSettings, inventoryCategories, setInventoryCate
       <Card title="🍔 סף פוד קוסט">
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div>
-            <label style={{ color: "#64748b", fontSize: 13, display: "block", marginBottom: 4 }}>🟢 ירוק — עד (%)</label>
+            <label style={{ color: "#5F6B66", fontSize: 13, display: "block", marginBottom: 4 }}>🟢 ירוק — עד (%)</label>
             <input type="number" value={form.greenMax} onChange={(e) => setForm((f) => ({ ...f, greenMax: parseFloat(e.target.value) }))} style={inputStyle} />
           </div>
           <div>
-            <label style={{ color: "#64748b", fontSize: 13, display: "block", marginBottom: 4 }}>🟡 צהוב — עד (%)</label>
+            <label style={{ color: "#5F6B66", fontSize: 13, display: "block", marginBottom: 4 }}>🟡 צהוב — עד (%)</label>
             <input type="number" value={form.yellowMax} onChange={(e) => setForm((f) => ({ ...f, yellowMax: parseFloat(e.target.value) }))} style={inputStyle} />
           </div>
-          <div style={{ color: "#64748b", fontSize: 12, background: "#ffffff", borderRadius: 8, padding: 10, border: "1px solid #e2e8f0" }}>
+          <div style={{ color: "#5F6B66", fontSize: 12, background: "#ffffff", borderRadius: 8, padding: 10, border: "1px solid #E3E9E5" }}>
             🔴 אדום — מעל {form.yellowMax || "—"}%
           </div>
         </div>
@@ -4062,14 +3804,14 @@ function Settings({ settings, setSettings, inventoryCategories, setInventoryCate
       <Card title="👷 סף לייבור קוסט">
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div>
-            <label style={{ color: "#64748b", fontSize: 13, display: "block", marginBottom: 4 }}>🟢 ירוק — עד (%)</label>
+            <label style={{ color: "#5F6B66", fontSize: 13, display: "block", marginBottom: 4 }}>🟢 ירוק — עד (%)</label>
             <input type="number" value={form.laborGreenMax} onChange={(e) => setForm((f) => ({ ...f, laborGreenMax: parseFloat(e.target.value) }))} style={inputStyle} />
           </div>
           <div>
-            <label style={{ color: "#64748b", fontSize: 13, display: "block", marginBottom: 4 }}>🟡 צהוב — עד (%)</label>
+            <label style={{ color: "#5F6B66", fontSize: 13, display: "block", marginBottom: 4 }}>🟡 צהוב — עד (%)</label>
             <input type="number" value={form.laborYellowMax} onChange={(e) => setForm((f) => ({ ...f, laborYellowMax: parseFloat(e.target.value) }))} style={inputStyle} />
           </div>
-          <div style={{ color: "#64748b", fontSize: 12, background: "#ffffff", borderRadius: 8, padding: 10, border: "1px solid #e2e8f0" }}>
+          <div style={{ color: "#5F6B66", fontSize: 12, background: "#ffffff", borderRadius: 8, padding: 10, border: "1px solid #E3E9E5" }}>
             🔴 אדום — מעל {form.laborYellowMax || "—"}%
           </div>
         </div>
@@ -4077,46 +3819,22 @@ function Settings({ settings, setSettings, inventoryCategories, setInventoryCate
       <Card title="🏢 סף הוצאות הנהלה וכלליות">
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div>
-            <label style={{ color: "#64748b", fontSize: 13, display: "block", marginBottom: 4 }}>🟢 ירוק — עד (%)</label>
+            <label style={{ color: "#5F6B66", fontSize: 13, display: "block", marginBottom: 4 }}>🟢 ירוק — עד (%)</label>
             <input type="number" value={form.expenseGreenMax ?? 20} onChange={(e) => setForm((f) => ({ ...f, expenseGreenMax: parseFloat(e.target.value) }))} style={inputStyle} />
           </div>
           <div>
-            <label style={{ color: "#64748b", fontSize: 13, display: "block", marginBottom: 4 }}>🟡 צהוב — עד (%)</label>
+            <label style={{ color: "#5F6B66", fontSize: 13, display: "block", marginBottom: 4 }}>🟡 צהוב — עד (%)</label>
             <input type="number" value={form.expenseYellowMax ?? 28} onChange={(e) => setForm((f) => ({ ...f, expenseYellowMax: parseFloat(e.target.value) }))} style={inputStyle} />
           </div>
-          <div style={{ color: "#64748b", fontSize: 12, background: "#ffffff", borderRadius: 8, padding: 10, border: "1px solid #e2e8f0" }}>
+          <div style={{ color: "#5F6B66", fontSize: 12, background: "#ffffff", borderRadius: 8, padding: 10, border: "1px solid #E3E9E5" }}>
             🔴 אדום — מעל {form.expenseYellowMax ?? 28}%
           </div>
         </div>
       </Card>
       <div style={{ gridColumn: "1 / -1" }}>
-        <Btn onClick={() => setSettings(form)} style={{ background: "#22c55e" }}>💾 שמור הגדרות</Btn>
+        <Btn onClick={() => setSettings(form)} style={{ background: "#2E9E6B" }}>💾 שמור הגדרות</Btn>
       </div>
       </div>
-      <InvSettings inventoryCategories={inventoryCategories} setInventoryCategories={setInventoryCategories} suppliers={suppliers} setSuppliers={setSuppliers} />
-
-      {/* Valu connection settings */}
-      <Card title="⚡ חיבור Valu — ייבוא אוטומטי">
-        <div style={{ fontSize: 13, color: "#64748b", marginBottom: 12 }}>
-          הזן את פרטי ה-session מדפדפן כספית Valu. ה-token פג תוקף כל כמה שעות — יש לרענן לפי הצורך.
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 600 }}>
-          <div>
-            <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>Auth Token</div>
-            <input value={valuSettings.authToken || ""} onChange={e => setValuSettings(v => ({ ...v, authToken: e.target.value }))} placeholder="BAhJIkU..." style={{ ...inputStyle, fontFamily: "monospace", fontSize: 11 }} />
-          </div>
-          <div>
-            <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>Session Token (אופציונלי)</div>
-            <input value={valuSettings.sessionToken || ""} onChange={e => setValuSettings(v => ({ ...v, sessionToken: e.target.value }))} placeholder="BAh7Bk..." style={{ ...inputStyle, fontFamily: "monospace", fontSize: 11 }} />
-          </div>
-          <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "10px 14px", fontSize: 12, color: "#64748b" }}>
-            <strong>איך לקבל את ה-Token:</strong><br />
-            1. פתח caspit.valu.co.il והתחבר<br />
-            2. F12 → Network → לחץ על כל בקשה → Cookies<br />
-            3. העתק את ערך <code>auth_token</code> לכאן
-          </div>
-        </div>
-      </Card>
     </div>
   );
 }
@@ -4228,26 +3946,26 @@ function PnL({ sales, invoices, hours, employees, expenses, deliveries, fixedExp
   };
 
   const Row = ({ label, amount, sub, bold, color, indent, border }) => (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: `${border ? "10px" : "6px"} 16px`, borderTop: border ? "2px solid #e2e8f0" : "none", marginTop: border ? 4 : 0, background: bold ? "#f8fafc" : "transparent", borderRadius: bold ? 8 : 0 }}>
-      <span style={{ fontSize: indent ? 12 : 13, color: indent ? "#64748b" : "#1e293b", fontWeight: bold ? 700 : 400, paddingRight: indent ? 16 : 0 }}>{label}{sub && <span style={{ fontSize: 11, color: "#94a3b8", marginRight: 6 }}>{sub}</span>}</span>
-      <span style={{ fontWeight: bold ? 800 : 500, fontSize: bold ? 15 : 13, color: color || (amount < 0 ? "#ef4444" : amount > 0 ? "#1e293b" : "#94a3b8") }}>
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: `${border ? "10px" : "6px"} 16px`, borderTop: border ? "2px solid #E3E9E5" : "none", marginTop: border ? 4 : 0, background: bold ? "#F8FAF9" : "transparent", borderRadius: bold ? 8 : 0 }}>
+      <span style={{ fontSize: indent ? 12 : 13, color: indent ? "#5F6B66" : "#1F2A26", fontWeight: bold ? 700 : 400, paddingRight: indent ? 16 : 0 }}>{label}{sub && <span style={{ fontSize: 11, color: "#93A09A", marginRight: 6 }}>{sub}</span>}</span>
+      <span style={{ fontWeight: bold ? 800 : 500, fontSize: bold ? 15 : 13, color: color || (amount < 0 ? "#D9645C" : amount > 0 ? "#1F2A26" : "#93A09A") }}>
         {amount !== null ? `₪${fmt(Math.abs(amount))}` : "—"}
       </span>
     </div>
   );
 
-  const pColor = (v) => v > 0 ? "#16a34a" : v < 0 ? "#dc2626" : "#94a3b8";
+  const pColor = (v) => v > 0 ? "#2E9E6B" : v < 0 ? "#C9524A" : "#93A09A";
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
       {/* Month selector + sim toggle */}
-      <div style={{ display: "flex", alignItems: "center", gap: 12, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "12px 16px", boxShadow: "0 1px 4px rgba(0,0,0,0.06)", flexWrap: "wrap" }}>
-        <span style={{ fontWeight: 700, color: "#1e293b" }}>📅 דו"ח לחודש:</span>
-        <input type="month" value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)} style={{ ...inputStyle, width: "auto" }} />
-        <span style={{ fontSize: 12, color: "#94a3b8" }}>נתונים כפי שהוזנו</span>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, background: "#fff", border: "1px solid #E3E9E5", borderRadius: 10, padding: "12px 16px", boxShadow: "0 1px 4px rgba(0,0,0,0.06)", flexWrap: "wrap" }}>
+        <span style={{ fontWeight: 700, color: "#1F2A26" }}>📅 דו"ח לחודש:</span>
+        <MonthPicker value={selectedMonth} onChange={setSelectedMonth} />
+        <span style={{ fontSize: 12, color: "#93A09A" }}>נתונים כפי שהוזנו</span>
         <div style={{ marginRight: "auto" }}>
-          <button onClick={() => setSimMode(!simMode)} style={{ padding: "7px 16px", borderRadius: 8, border: "none", cursor: "pointer", fontWeight: 700, fontSize: 13, fontFamily: "inherit", background: simMode ? "#7c3aed" : "#f1f5f9", color: simMode ? "#fff" : "#475569", boxShadow: simMode ? "0 2px 8px rgba(124,58,237,0.3)" : "none" }}>
+          <button onClick={() => setSimMode(!simMode)} style={{ padding: "7px 16px", borderRadius: 8, border: "none", cursor: "pointer", fontWeight: 700, fontSize: 13, fontFamily: "inherit", background: simMode ? "#9A6FB8" : "#F1F6F3", color: simMode ? "#fff" : "#46524D", boxShadow: simMode ? "0 2px 8px rgba(124,58,237,0.3)" : "none" }}>
             🔮 {simMode ? "סגור סימולציה" : "הפעל סימולציה"}
           </button>
         </div>
@@ -4255,8 +3973,8 @@ function PnL({ sales, invoices, hours, employees, expenses, deliveries, fixedExp
 
       {/* Simulation inputs */}
       {simMode && (
-        <div style={{ background: "#faf5ff", border: "2px solid #7c3aed33", borderRadius: 12, padding: 16 }}>
-          <div style={{ fontWeight: 800, color: "#7c3aed", marginBottom: 12, fontSize: 14 }}>🔮 סימולציה — הזן צפי ידני</div>
+        <div style={{ background: "#F5EFF9", border: "2px solid #7c3aed33", borderRadius: 12, padding: 16 }}>
+          <div style={{ fontWeight: 800, color: "#9A6FB8", marginBottom: 12, fontSize: 14 }}>🔮 סימולציה — הזן צפי ידני</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
             {[
               { key: "kupa", label: `💰 קופה צפויה ברוטו (₪)`, placeholder: fmt(grossKupa), hint: "כולל מע\"מ" },
@@ -4266,8 +3984,8 @@ function PnL({ sales, invoices, hours, employees, expenses, deliveries, fixedExp
               { key: "otherExpenses", label: "🏢 הוצאות אחרות (₪)", placeholder: fmt(variableExpenses), hint: "משתנות" },
             ].map(({ key, label, placeholder, hint }) => (
               <div key={key}>
-                <div style={{ fontSize: 11, color: "#7c3aed", marginBottom: 2, fontWeight: 600 }}>{label}</div>
-                {hint && <div style={{ fontSize: 10, color: "#94a3b8", marginBottom: 4 }}>{hint}</div>}
+                <div style={{ fontSize: 11, color: "#9A6FB8", marginBottom: 2, fontWeight: 600 }}>{label}</div>
+                {hint && <div style={{ fontSize: 10, color: "#93A09A", marginBottom: 4 }}>{hint}</div>}
                 <input type="number" value={sim[key]} onChange={e => setSim(s => ({ ...s, [key]: e.target.value }))} placeholder={placeholder} style={{ ...inputStyle, borderColor: "#7c3aed44" }} />
               </div>
             ))}
@@ -4278,91 +3996,91 @@ function PnL({ sales, invoices, hours, employees, expenses, deliveries, fixedExp
       {/* Summary KPIs */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
         {[
-          { label: "הכנסה נטו", actual: totalRevenue, sim: simRevenue, accent: "#0284c7", sub: "ללא מע״מ ואחרי עמלות" },
-          { label: "רווח גולמי", actual: grossProfit, sim: simGrossProfit, accent: grossProfit > 0 ? "#16a34a" : "#dc2626", sub: `${grossMargin}% | צפי: ${simGrossMargin}%` },
-          { label: "רווח נקי", actual: operatingProfit, sim: simNetProfit, accent: operatingProfit > 0 ? "#16a34a" : "#dc2626", sub: `${operatingMargin}% | צפי: ${simNetMargin}%` },
-          { label: "פוד קוסט", actual: totalRevenue > 0 ? totalCOGS/totalRevenue*100 : 0, sim: simRevenue > 0 ? simCOGS/simRevenue*100 : 0, accent: "#cc0000", isPct: true },
+          { label: "הכנסה נטו", actual: totalRevenue, sim: simRevenue, accent: "#4F7FBF", sub: "ללא מע״מ ואחרי עמלות" },
+          { label: "רווח גולמי", actual: grossProfit, sim: simGrossProfit, accent: grossProfit > 0 ? "#2E9E6B" : "#C9524A", sub: `${grossMargin}% | צפי: ${simGrossMargin}%` },
+          { label: "רווח נקי", actual: operatingProfit, sim: simNetProfit, accent: operatingProfit > 0 ? "#2E9E6B" : "#C9524A", sub: `${operatingMargin}% | צפי: ${simNetMargin}%` },
+          { label: "פוד קוסט", actual: totalRevenue > 0 ? totalCOGS/totalRevenue*100 : 0, sim: simRevenue > 0 ? simCOGS/simRevenue*100 : 0, accent: "#2E9E6B", isPct: true },
         ].map(({ label, actual, sim: sv, accent, sub, isPct }) => (
-          <div key={label} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 14, borderTop: `3px solid ${accent}`, boxShadow: "0 1px 4px rgba(0,0,0,0.06)" }}>
-            <div style={{ fontSize: 12, color: "#64748b", marginBottom: 6 }}>{label}</div>
+          <div key={label} style={{ background: "#fff", border: "1px solid #E3E9E5", borderRadius: 12, padding: 14, borderTop: `3px solid ${accent}`, boxShadow: "0 1px 4px rgba(0,0,0,0.06)" }}>
+            <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 6 }}>{label}</div>
             <div style={{ display: "flex", gap: 10, alignItems: "flex-end" }}>
               <div>
-                <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 2 }}>אמת</div>
+                <div style={{ fontSize: 11, color: "#93A09A", marginBottom: 2 }}>אמת</div>
                 <div style={{ fontSize: 18, fontWeight: 800, color: accent }}>{isPct ? `${actual.toFixed(1)}%` : `₪${fmt(actual)}`}</div>
               </div>
               {simMode && (
                 <>
-                  <div style={{ color: "#e2e8f0", fontSize: 18, marginBottom: 2 }}>→</div>
+                  <div style={{ color: "#E3E9E5", fontSize: 18, marginBottom: 2 }}>→</div>
                   <div>
-                    <div style={{ fontSize: 11, color: "#7c3aed", marginBottom: 2 }}>צפי</div>
-                    <div style={{ fontSize: 18, fontWeight: 800, color: "#7c3aed" }}>{isPct ? `${sv.toFixed(1)}%` : `₪${fmt(sv)}`}</div>
+                    <div style={{ fontSize: 11, color: "#9A6FB8", marginBottom: 2 }}>צפי</div>
+                    <div style={{ fontSize: 18, fontWeight: 800, color: "#9A6FB8" }}>{isPct ? `${sv.toFixed(1)}%` : `₪${fmt(sv)}`}</div>
                   </div>
                 </>
               )}
             </div>
-            {sub && !simMode && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 4 }}>{sub}</div>}
+            {sub && !simMode && <div style={{ fontSize: 11, color: "#93A09A", marginTop: 4 }}>{sub}</div>}
           </div>
         ))}
       </div>
 
       {/* P&L Statement */}
-      <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 14, overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
+      <div style={{ background: "#fff", border: "1px solid #E3E9E5", borderRadius: 14, overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
 
         {/* Revenue section */}
-        <div style={{ background: "linear-gradient(135deg, #0284c720, #0284c708)", padding: "12px 16px", fontWeight: 800, color: "#0284c7", fontSize: 14, borderBottom: "1px solid #e2e8f0" }}>💰 הכנסות</div>
+        <div style={{ background: "linear-gradient(135deg, #0284c720, #0284c708)", padding: "12px 16px", fontWeight: 800, color: "#4F7FBF", fontSize: 14, borderBottom: "1px solid #E3E9E5" }}>💰 הכנסות</div>
         <Row label="קופה רגילה" amount={netRegularKupa} indent sub={`₪${fmt(grossRegularKupa)} ברוטו`} />
         <Row label={`תפריט (אחרי עמלה ${(COMMISSION_TAPRIT*100).toFixed(0)}%)`} amount={netTaprit} indent sub={`₪${fmt(grossTaprit)} ברוטו`} />
         <Row label={`משלוחה (אחרי עמלה ${(COMMISSION_MISHLOCHA*100).toFixed(0)}%)`} amount={netMishlocha} indent sub={`₪${fmt(grossMishlocha)} ברוטו`} />
         <Row label={`וולט (אחרי עמלה ${(COMMISSION_WOLT*100).toFixed(0)}%)`} amount={netWolt} indent sub={`₪${fmt(grossWolt)} ברוטו`} />
-        <Row label="סה״כ עמלות שהופחתו" amount={-totalCommissions} indent color="#ef4444" />
+        <Row label="סה״כ עמלות שהופחתו" amount={-totalCommissions} indent color="#D9645C" />
         <div style={{ background: "#0284c710", padding: "8px 16px", display: "flex", justifyContent: "space-between", borderTop: "1px solid #0284c730" }}>
-          <span style={{ fontWeight: 800, color: "#0284c7" }}>סה״כ הכנסה נטו</span>
-          <span style={{ fontWeight: 900, color: "#0284c7", fontSize: 16 }}>₪{fmt(totalRevenue)}</span>
+          <span style={{ fontWeight: 800, color: "#4F7FBF" }}>סה״כ הכנסה נטו</span>
+          <span style={{ fontWeight: 900, color: "#4F7FBF", fontSize: 16 }}>₪{fmt(totalRevenue)}</span>
         </div>
 
         {/* COGS */}
-        <div style={{ background: "#cc000015", padding: "12px 16px", fontWeight: 800, color: "#cc0000", fontSize: 14, borderTop: "1px solid #e2e8f0" }}>🛒 עלות מכר (פוד קוסט)</div>
+        <div style={{ background: "#cc000015", padding: "12px 16px", fontWeight: 800, color: "#2E9E6B", fontSize: 14, borderTop: "1px solid #E3E9E5" }}>🛒 עלות מכר (פוד קוסט)</div>
         <Row label="חשבוניות ספקים" amount={invoiceCost} indent />
         {deliveryCost > 0 && <Row label="תעודות משלוח (ללא חשבונית)" amount={deliveryCost} indent />}
         {pettyCashNet > 0 && <Row label={`קופה קטנה (${pettyCashMonth.length} רכישות)`} amount={pettyCashNet} indent />}
         <div style={{ background: "#cc000010", padding: "8px 16px", display: "flex", justifyContent: "space-between", borderTop: "1px solid #cc000030" }}>
-          <span style={{ fontWeight: 800, color: "#cc0000" }}>סה״כ עלות מכר</span>
-          <span style={{ fontWeight: 900, color: "#cc0000", fontSize: 16 }}>₪{fmt(totalCOGS)}</span>
+          <span style={{ fontWeight: 800, color: "#2E9E6B" }}>סה״כ עלות מכר</span>
+          <span style={{ fontWeight: 900, color: "#2E9E6B", fontSize: 16 }}>₪{fmt(totalCOGS)}</span>
         </div>
 
         {/* Gross profit */}
-        <div style={{ background: grossProfit > 0 ? "#f0fdf4" : "#fff5f5", padding: "12px 16px", display: "flex", justifyContent: "space-between", borderTop: "2px solid #e2e8f0" }}>
+        <div style={{ background: grossProfit > 0 ? "#E7F4EC" : "#FBECEA", padding: "12px 16px", display: "flex", justifyContent: "space-between", borderTop: "2px solid #E3E9E5" }}>
           <span style={{ fontWeight: 800, fontSize: 15, color: pColor(grossProfit) }}>📊 רווח גולמי</span>
           <div style={{ textAlign: "left" }}>
             <div style={{ fontWeight: 900, fontSize: 20, color: pColor(grossProfit) }}>₪{fmt(grossProfit)}</div>
-            <div style={{ fontSize: 12, color: "#64748b" }}>{grossMargin}% מהמחזור</div>
+            <div style={{ fontSize: 12, color: "#5F6B66" }}>{grossMargin}% מהמחזור</div>
           </div>
         </div>
 
         {/* Operating expenses */}
-        <div style={{ background: "#f59e0b15", padding: "12px 16px", fontWeight: 800, color: "#d97706", fontSize: 14, borderTop: "1px solid #e2e8f0" }}>👷 הוצאות תפעול</div>
+        <div style={{ background: "#f59e0b15", padding: "12px 16px", fontWeight: 800, color: "#A87721", fontSize: 14, borderTop: "1px solid #E3E9E5" }}>👷 הוצאות תפעול</div>
         <Row label="עלות עבודה" amount={laborCost} indent sub={`${monthHours.reduce((a,h) => a+(parseFloat(h.hours)||0), 0).toFixed(1)} שעות`} />
         {variableExpenses > 0 && <Row label="הוצאות משתנות (שהוזנו)" amount={variableExpenses} indent />}
 
         {/* Fixed expenses */}
-        <div style={{ padding: "6px 16px", background: "#fffbeb", display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #fde68a" }}>
-          <span style={{ fontSize: 12, fontWeight: 700, color: "#d97706" }}>הוצאות קבועות</span>
-          <button onClick={() => setShowFixedForm(!showFixedForm)} style={{ background: "none", border: "1px solid #d97706", color: "#d97706", borderRadius: 6, padding: "3px 10px", cursor: "pointer", fontSize: 11, fontWeight: 700, fontFamily: "inherit" }}>+ הוסף/ערוך</button>
+        <div style={{ padding: "6px 16px", background: "#FCF4D9", display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #F2DD95" }}>
+          <span style={{ fontSize: 12, fontWeight: 700, color: "#A87721" }}>הוצאות קבועות</span>
+          <button onClick={() => setShowFixedForm(!showFixedForm)} style={{ background: "none", border: "1px solid #A87721", color: "#A87721", borderRadius: 6, padding: "3px 10px", cursor: "pointer", fontSize: 11, fontWeight: 700, fontFamily: "inherit" }}>+ הוסף/ערוך</button>
         </div>
 
         {showFixedForm && (
-          <div style={{ padding: "10px 16px", background: "#fffbeb", borderTop: "1px solid #fde68a", display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
+          <div style={{ padding: "10px 16px", background: "#FCF4D9", borderTop: "1px solid #F2DD95", display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
             <select value={fixedForm.category} onChange={e => setFixedForm(f => ({ ...f, category: e.target.value }))} style={{ ...inputStyle, flex: 2, minWidth: 130 }}>
               {FIXED_EXPENSE_CATEGORIES.map(c => <option key={c}>{c}</option>)}
             </select>
             <input value={fixedForm.description} onChange={e => setFixedForm(f => ({ ...f, description: e.target.value }))} placeholder="פירוט (אופציונלי)" style={{ ...inputStyle, flex: 2 }} />
             <input type="number" value={fixedForm.amount} onChange={e => setFixedForm(f => ({ ...f, amount: e.target.value }))} placeholder="סכום ₪" style={{ ...inputStyle, flex: 1, minWidth: 90 }} />
-            <Btn onClick={addFixed} style={{ background: "#22c55e" }}>+ הוסף</Btn>
+            <Btn onClick={addFixed} style={{ background: "#2E9E6B" }}>+ הוסף</Btn>
           </div>
         )}
 
         {fixedExpenses.map(e => (
-          <div key={e.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 16px 5px 32px", borderTop: "1px solid #f1f5f9" }}>
+          <div key={e.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 16px 5px 32px", borderTop: "1px solid #F1F6F3" }}>
             {editFixedId === e.id ? (
               <>
                 <div style={{ display: "flex", gap: 6, flex: 1 }}>
@@ -4371,36 +4089,36 @@ function PnL({ sales, invoices, hours, employees, expenses, deliveries, fixedExp
                   </select>
                   <input value={editFixedVals.description || ""} onChange={ev => setEditFixedVals(v => ({ ...v, description: ev.target.value }))} style={{ ...inputStyle, fontSize: 12, flex: 2 }} />
                   <input type="number" value={editFixedVals.amount} onChange={ev => setEditFixedVals(v => ({ ...v, amount: ev.target.value }))} style={{ ...inputStyle, fontSize: 12, width: 90 }} />
-                  <button onClick={() => { setFixedExpenses(p => p.map(x => x.id === e.id ? { ...x, ...editFixedVals, amount: parseFloat(editFixedVals.amount) } : x)); setEditFixedId(null); }} style={{ background: "#22c55e", color: "#fff", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>✓</button>
-                  <button onClick={() => setEditFixedId(null)} style={{ background: "#e2e8f0", color: "#64748b", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>✕</button>
+                  <button onClick={() => { setFixedExpenses(p => p.map(x => x.id === e.id ? { ...x, ...editFixedVals, amount: parseFloat(editFixedVals.amount) } : x)); setEditFixedId(null); }} style={{ background: "#2E9E6B", color: "#fff", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontWeight: 700, fontSize: 12 }}>✓</button>
+                  <button onClick={() => setEditFixedId(null)} style={{ background: "#E3E9E5", color: "#5F6B66", border: "none", borderRadius: 5, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>✕</button>
                 </div>
               </>
             ) : (
               <>
-                <span style={{ fontSize: 12, color: "#64748b" }}>{e.category}{e.description ? ` — ${e.description}` : ""}</span>
+                <span style={{ fontSize: 12, color: "#5F6B66" }}>{e.category}{e.description ? ` — ${e.description}` : ""}</span>
                 <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: "#1e293b" }}>₪{fmt(e.amount)}</span>
-                  <button onClick={() => { setEditFixedId(e.id); setEditFixedVals({ category: e.category, description: e.description || "", amount: String(e.amount) }); }} style={{ background: "none", border: "none", color: "#64748b", cursor: "pointer", fontSize: 12 }}>✏️</button>
-                  <button onClick={() => setFixedExpenses(p => p.filter(x => x.id !== e.id))} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 14 }}>×</button>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: "#1F2A26" }}>₪{fmt(e.amount)}</span>
+                  <button onClick={() => { setEditFixedId(e.id); setEditFixedVals({ category: e.category, description: e.description || "", amount: String(e.amount) }); }} style={{ background: "none", border: "none", color: "#5F6B66", cursor: "pointer", fontSize: 12 }}>✏️</button>
+                  <button onClick={() => setFixedExpenses(p => p.filter(x => x.id !== e.id))} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 14 }}>×</button>
                 </div>
               </>
             )}
           </div>
         ))}
-        {fixedExpenses.length === 0 && <div style={{ padding: "6px 32px", fontSize: 11, color: "#cbd5e1" }}>לא הוזנו הוצאות קבועות — הוסף שכירות, ארנונה וכו׳</div>}
+        {fixedExpenses.length === 0 && <div style={{ padding: "6px 32px", fontSize: 11, color: "#CCD6D0" }}>לא הוזנו הוצאות קבועות — הוסף שכירות, ארנונה וכו׳</div>}
 
-        <div style={{ background: "#f59e0b10", padding: "8px 16px", display: "flex", justifyContent: "space-between", borderTop: "1px solid #fde68a" }}>
-          <span style={{ fontWeight: 800, color: "#d97706" }}>סה״כ הוצאות תפעול</span>
-          <span style={{ fontWeight: 900, color: "#d97706", fontSize: 16 }}>₪{fmt(totalOperating)}</span>
+        <div style={{ background: "#f59e0b10", padding: "8px 16px", display: "flex", justifyContent: "space-between", borderTop: "1px solid #F2DD95" }}>
+          <span style={{ fontWeight: 800, color: "#A87721" }}>סה״כ הוצאות תפעול</span>
+          <span style={{ fontWeight: 900, color: "#A87721", fontSize: 16 }}>₪{fmt(totalOperating)}</span>
         </div>
 
         {/* Operating profit */}
-        <div style={{ background: operatingProfit > 0 ? "#f0fdf4" : "#fff5f5", padding: "16px", display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "2px solid #e2e8f0" }}>
+        <div style={{ background: operatingProfit > 0 ? "#E7F4EC" : "#FBECEA", padding: "16px", display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "2px solid #E3E9E5" }}>
           <div>
             <div style={{ fontWeight: 800, fontSize: 16, color: pColor(operatingProfit) }}>
               {operatingProfit > 0 ? "✅ רווח נקי" : "❌ הפסד"}
             </div>
-            <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>{operatingMargin}% מהמחזור</div>
+            <div style={{ fontSize: 12, color: "#5F6B66", marginTop: 2 }}>{operatingMargin}% מהמחזור</div>
           </div>
           <div style={{ fontWeight: 900, fontSize: 28, color: pColor(operatingProfit) }}>
             {operatingProfit < 0 ? "-" : ""}₪{fmt(Math.abs(operatingProfit))}
@@ -4410,7 +4128,7 @@ function PnL({ sales, invoices, hours, employees, expenses, deliveries, fixedExp
 
       {/* Missing data warning */}
       {(monthSales.length === 0 || (invoiceCost === 0 && deliveryCost === 0)) && (
-        <div style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 10, padding: "12px 16px", fontSize: 13, color: "#92400e" }}>
+        <div style={{ background: "#FCF4D9", border: "1px solid #F2DD95", borderRadius: 10, padding: "12px 16px", fontSize: 13, color: "#7A5B00" }}>
           ⚠️ {monthSales.length === 0 ? "אין נתוני מכירות לחודש זה. " : ""}
           {invoiceCost === 0 && deliveryCost === 0 ? "אין נתוני עלויות לחודש זה. " : ""}
           הדו"ח חלקי בלבד.
@@ -4421,7 +4139,7 @@ function PnL({ sales, invoices, hours, employees, expenses, deliveries, fixedExp
 }
 
 const TASK_OWNERS = ["יניב", "אוהד", "עילי"];
-const TASK_OWNER_COLORS = { "יניב": "#cc0000", "אוהד": "#0284c7", "עילי": "#16a34a" };
+const TASK_OWNER_COLORS = { "יניב": "#D9645C", "אוהד": "#4F7FBF", "עילי": "#2E9E6B" };
 
 function Tasks({ tasks, setTasks }) {
   const [form, setForm] = useState({ title: "", owner: "יניב", note: "" });
@@ -4443,7 +4161,7 @@ function Tasks({ tasks, setTasks }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ fontSize: 13, color: "#64748b" }}>{open.length} משימות פתוחות | {done.length} הושלמו</div>
+        <div style={{ fontSize: 13, color: "#5F6B66" }}>{open.length} משימות פתוחות | {done.length} הושלמו</div>
         <Btn onClick={() => setShowForm(!showForm)} style={showForm ? { background: "#666" } : {}}>{showForm ? "✕ סגור" : "+ משימה חדשה"}</Btn>
       </div>
 
@@ -4453,11 +4171,11 @@ function Tasks({ tasks, setTasks }) {
             <input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="תיאור המשימה *" style={inputStyle} onKeyDown={e => e.key === "Enter" && addTask()} autoFocus />
             <div style={{ display: "flex", gap: 10 }}>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>מיועד ל</div>
+                <div style={{ fontSize: 11, color: "#5F6B66", marginBottom: 4 }}>מיועד ל</div>
                 <div style={{ display: "flex", gap: 6 }}>
                   {TASK_OWNERS.map(o => (
                     <button key={o} onClick={() => setForm(f => ({ ...f, owner: o }))}
-                      style={{ flex: 1, padding: "8px 0", borderRadius: 8, border: `2px solid ${form.owner === o ? TASK_OWNER_COLORS[o] : "#e2e8f0"}`, background: form.owner === o ? TASK_OWNER_COLORS[o] : "#fff", color: form.owner === o ? "#fff" : "#64748b", cursor: "pointer", fontWeight: 700, fontSize: 13, fontFamily: "inherit" }}>
+                      style={{ flex: 1, padding: "8px 0", borderRadius: 8, border: `2px solid ${form.owner === o ? TASK_OWNER_COLORS[o] : "#E3E9E5"}`, background: form.owner === o ? TASK_OWNER_COLORS[o] : "#fff", color: form.owner === o ? "#fff" : "#5F6B66", cursor: "pointer", fontWeight: 700, fontSize: 13, fontFamily: "inherit" }}>
                       {o}
                     </button>
                   ))}
@@ -4465,7 +4183,7 @@ function Tasks({ tasks, setTasks }) {
               </div>
             </div>
             <input value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} placeholder="הערה (אופציונלי)" style={inputStyle} />
-            <Btn onClick={addTask} style={{ background: "#22c55e" }}>➕ הוסף משימה</Btn>
+            <Btn onClick={addTask} style={{ background: "#2E9E6B" }}>➕ הוסף משימה</Btn>
           </div>
         </Card>
       )}
@@ -4479,18 +4197,18 @@ function Tasks({ tasks, setTasks }) {
           <div key={owner} style={{ borderRadius: 12, overflow: "hidden", border: `1px solid ${color}33`, boxShadow: "0 1px 4px rgba(0,0,0,0.06)" }}>
             <div style={{ background: `${color}15`, padding: "10px 16px", fontWeight: 800, color, fontSize: 14, display: "flex", alignItems: "center", gap: 8 }}>
               <span style={{ background: color, color: "#fff", borderRadius: 20, padding: "2px 10px", fontSize: 13 }}>{owner}</span>
-              <span style={{ color: "#64748b", fontWeight: 400, fontSize: 12 }}>{ownerTasks.length} משימות</span>
+              <span style={{ color: "#5F6B66", fontWeight: 400, fontSize: 12 }}>{ownerTasks.length} משימות</span>
             </div>
             <div style={{ background: "#fff", padding: "8px 12px", display: "flex", flexDirection: "column", gap: 6 }}>
               {ownerTasks.map(t => (
-                <div key={t.id} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "10px 12px", borderRadius: 8, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
+                <div key={t.id} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "10px 12px", borderRadius: 8, background: "#F8FAF9", border: "1px solid #E3E9E5" }}>
                   <input type="checkbox" checked={t.done} onChange={() => toggle(t.id)} style={{ marginTop: 2, width: 16, height: 16, cursor: "pointer", accentColor: color }} />
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 600, fontSize: 13, color: "#1e293b" }}>{t.title}</div>
-                    {t.note && <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{t.note}</div>}
-                    <div style={{ fontSize: 10, color: "#cbd5e1", marginTop: 2 }}>{t.createdAt}</div>
+                    <div style={{ fontWeight: 600, fontSize: 13, color: "#1F2A26" }}>{t.title}</div>
+                    {t.note && <div style={{ fontSize: 11, color: "#93A09A", marginTop: 2 }}>{t.note}</div>}
+                    <div style={{ fontSize: 10, color: "#CCD6D0", marginTop: 2 }}>{t.createdAt}</div>
                   </div>
-                  <button onClick={() => del(t.id)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 15, padding: 0 }}>×</button>
+                  <button onClick={() => del(t.id)} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 15, padding: 0 }}>×</button>
                 </div>
               ))}
             </div>
@@ -4500,15 +4218,15 @@ function Tasks({ tasks, setTasks }) {
 
       {/* Done tasks */}
       {done.length > 0 && (
-        <div style={{ borderRadius: 12, overflow: "hidden", border: "1px solid #e2e8f0", opacity: 0.7 }}>
-          <div style={{ background: "#f8fafc", padding: "10px 16px", fontWeight: 700, color: "#94a3b8", fontSize: 13 }}>✅ הושלמו ({done.length})</div>
+        <div style={{ borderRadius: 12, overflow: "hidden", border: "1px solid #E3E9E5", opacity: 0.7 }}>
+          <div style={{ background: "#F8FAF9", padding: "10px 16px", fontWeight: 700, color: "#93A09A", fontSize: 13 }}>✅ הושלמו ({done.length})</div>
           <div style={{ background: "#fff", padding: "8px 12px", display: "flex", flexDirection: "column", gap: 4 }}>
             {done.map(t => (
               <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", borderRadius: 8 }}>
                 <input type="checkbox" checked={t.done} onChange={() => toggle(t.id)} style={{ width: 16, height: 16, cursor: "pointer" }} />
-                <span style={{ flex: 1, fontSize: 13, color: "#94a3b8", textDecoration: "line-through" }}>{t.title}</span>
+                <span style={{ flex: 1, fontSize: 13, color: "#93A09A", textDecoration: "line-through" }}>{t.title}</span>
                 <span style={{ fontSize: 11, background: `${TASK_OWNER_COLORS[t.owner]}22`, color: TASK_OWNER_COLORS[t.owner], borderRadius: 10, padding: "1px 8px", fontWeight: 700 }}>{t.owner}</span>
-                <button onClick={() => del(t.id)} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: 14 }}>×</button>
+                <button onClick={() => del(t.id)} style={{ background: "none", border: "none", color: "#D9645C", cursor: "pointer", fontSize: 14 }}>×</button>
               </div>
             ))}
           </div>
@@ -4516,7 +4234,7 @@ function Tasks({ tasks, setTasks }) {
       )}
 
       {tasks.length === 0 && (
-        <div style={{ textAlign: "center", color: "#94a3b8", padding: 40, fontSize: 14 }}>
+        <div style={{ textAlign: "center", color: "#93A09A", padding: 40, fontSize: 14 }}>
           <div style={{ fontSize: 40, marginBottom: 10 }}>✅</div>
           אין משימות — הכל נקי!
         </div>
@@ -4525,10 +4243,32 @@ function Tasks({ tasks, setTasks }) {
   );
 }
 
+// בורר חודש בעברית: חצים לחודש הקודם והבא, ורשימה מהחודש הראשון של המערכת ועד החודש הנוכחי
+const FIRST_MONTH = BRANCH_ID === "yavne" ? "2026-10" : "2026-01";
+function MonthPicker({ value, onChange }) {
+  const now = new Date();
+  const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const label = (k) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("he-IL", { month: "long", year: "numeric" }); };
+  const shift = (k, by) => { const [y, m] = k.split("-").map(Number); return key(new Date(y, m - 1 + by, 1)); };
+  const current = key(now);
+  const options = [];
+  for (let k = current; k >= FIRST_MONTH; k = shift(k, -1)) options.push(k);
+  if (!options.includes(value)) options.push(value);
+  return (
+    <div className="nyh-mp">
+      <button type="button" onClick={() => onChange(shift(value, -1))} disabled={value <= FIRST_MONTH} aria-label="החודש הקודם" title="החודש הקודם">›</button>
+      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label="בחירת חודש">
+        {options.map((k) => <option key={k} value={k}>{label(k)}</option>)}
+      </select>
+      <button type="button" onClick={() => onChange(shift(value, 1))} disabled={value >= current} aria-label="החודש הבא" title="החודש הבא">‹</button>
+    </div>
+  );
+}
+
 function Card({ title, children }) {
   return (
-    <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 20, boxShadow: "0 1px 4px rgba(0,0,0,0.06)" }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: "#1e293b", marginBottom: 16, paddingBottom: 12, borderBottom: "1px solid #e2e8f0" }}>{title}</div>
+    <div className="nyh-card">
+      <div className="nyh-card-title">{title}</div>
       {children}
     </div>
   );
@@ -4536,41 +4276,63 @@ function Card({ title, children }) {
 
 function KpiCard({ label, value, sub, accent, raw }) {
   return (
-    <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 16, borderTop: `3px solid ${accent}`, boxShadow: "0 1px 4px rgba(0,0,0,0.06)" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-        <span style={{ fontSize: 12, color: "#64748b" }}>{label}</span>
+    <div className="nyh-kpi">
+      <div className="nyh-kpi-label"><i style={{ background: accent }} />{label}</div>
+      {raw ? <div style={{ marginTop: 8 }}>{value}</div> : <div className="nyh-kpi-value">{value}</div>}
+      {sub && <div className="nyh-kpi-sub">{sub}</div>}
+    </div>
+  );
+}
+
+// מד מול יעד: מסילה בשלושה אזורים וסמן במקום שבו עומדים עכשיו
+function Gauge({ label, value, green, yellow, children }) {
+  const v = Number(value) || 0;
+  const max = Math.max(yellow * 1.4, v * 1.08, 1);
+  const at = (x) => Math.max(0, Math.min(100, (x / max) * 100));
+  const state = v <= green ? 0 : v <= yellow ? 1 : 2;
+  const pill = [
+    { text: "תקין", color: "#1F7550", bg: T.greenBg },
+    { text: "גבולי", color: "#8A6410", bg: T.yellowBg },
+    { text: "גבוה", color: "#B4433B", bg: T.redBg },
+  ][state];
+  return (
+    <div className="nyh-gauge">
+      <div className="nyh-gauge-top">
+        <span className="nyh-gauge-label">{label}</span>
+        <span className="nyh-pill" style={{ background: pill.bg, color: pill.color }}>{pill.text}</span>
       </div>
-      {raw ? value : <div style={{ fontSize: 22, fontWeight: 800, color: accent }}>{value}</div>}
-      {sub && <div style={{ fontSize: 11, color: "#1e293b", marginTop: 4 }}>{sub}</div>}
+      <div className="nyh-gauge-num">{v}<span>%</span></div>
+      <div className="nyh-track" role="img" aria-label={`${label} ${v}%, יעד עד ${green}%`}>
+        <i style={{ width: `${at(green)}%`, background: T.green }} />
+        <i style={{ width: `${at(yellow) - at(green)}%`, background: T.yellow }} />
+        <i style={{ background: T.red }} />
+        <b style={{ insetInlineStart: `${at(v)}%` }} />
+      </div>
+      <div className="nyh-gauge-scale">יעד עד {green}%, גבולי עד {yellow}%</div>
+      {children}
     </div>
   );
 }
 
 function Btn({ onClick, children, style = {} }) {
   return (
-    <button onClick={onClick} style={{
-      background: "#cc0000", color: "#fff", border: "none", borderRadius: 8,
-      padding: "8px 16px", cursor: "pointer", fontWeight: 700, fontSize: 13,
-      transition: "opacity 0.15s", whiteSpace: "nowrap", ...style
-    }}
-      onMouseEnter={(e) => e.currentTarget.style.opacity = "0.8"}
-      onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}>
+    <button className="nyh-btn" onClick={onClick} style={style}>
       {children}
     </button>
   );
 }
 
 function Th({ children, style = {} }) {
-  return <th style={{ textAlign: "right", padding: "6px 8px", fontWeight: 600, fontSize: 12, color: "#64748b", borderBottom: "1px solid #cbd5e1", ...style }}>{children}</th>;
+  return <th style={{ textAlign: "right", padding: "8px 10px", fontWeight: 600, fontSize: 12.5, color: T.mute, borderBottom: `2px solid ${T.line2}`, whiteSpace: "nowrap", ...style }}>{children}</th>;
 }
 
 function Td({ children, style = {}, colSpan }) {
-  return <td colSpan={colSpan} style={{ padding: "8px", fontSize: 13, ...style }}>{children}</td>;
+  return <td colSpan={colSpan} style={{ padding: "9px 10px", fontSize: 14, ...style }}>{children}</td>;
 }
 
 const inputStyle = {
-  background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: 8,
-  color: "#1e293b", padding: "8px 12px", fontSize: 13, outline: "none",
+  background: "#ffffff", border: `1px solid ${T.line2}`, borderRadius: 8,
+  color: T.ink, padding: "9px 12px", fontSize: 14,
   width: "100%", boxSizing: "border-box"
 };
 
