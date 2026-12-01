@@ -42,7 +42,7 @@ const T = {
 const ON_DARK = { [T.green]: "#1F7550", [T.amber]: "#8A6410", [T.red]: "#B4433B" }; // צבע טקסט לפי מצב
 const nis = (n) => Math.round(Number(n) || 0).toLocaleString("he-IL");
 
-const CSS = `
+const BASE_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap');
 html, body { margin: 0; background: #F6F8F6; }
 .nyh-app { display: flex; min-height: 100vh; background: #F6F8F6; color: #1F2A26; font-family: 'IBM Plex Sans Hebrew', 'Segoe UI', Tahoma, sans-serif; font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
@@ -214,6 +214,13 @@ label.nyh-btn, label.nyh-ghost { display: inline-block; }
 @media (prefers-reduced-motion: reduce) { .nyh-app * { transition: none !important; } }
 `;
 
+// צבע המותג לפי סניף: יבנה בירוק, אשדוד באדום רך. צבעי מצב (תקין / חריגה) נשארים זהים בשני הסניפים
+const RED_BRAND = { "#2E9E6B": "#D9645C", "#23805A": "#B94A42", "#1F7550": "#A8423B", "#E7F4EC": "#FBECEA", "#F1F6F3": "#FDF4F3", "#B9D8C6": "#EBC2BE", "#CFE6D8": "#F3CFCB", "#F6F8F6": "#FAF7F6" };
+const BRAND_DEEP = BRANCH_ID === "yavne" ? "#23805A" : "#B94A42";
+const CSS = BRANCH_ID === "yavne" ? BASE_CSS : BASE_CSS
+  .replace(".nyh-save::before { content: \"\"; width: 8px; height: 8px; border-radius: 50%; background: #2E9E6B; }", ".nyh-save::before { content: \"\"; width: 8px; height: 8px; border-radius: 50%; background: #2e9e6b; }")
+  .replace(/#(2E9E6B|23805A|1F7550|E7F4EC|F1F6F3|B9D8C6|CFE6D8|F6F8F6)/g, (m) => RED_BRAND[m]);
+
 function GlobalStyle() {
   return <style>{CSS}</style>;
 }
@@ -260,7 +267,7 @@ function StatusBadge({ value, settings }) {
 
 // ניווט: כל קבוצה היא "קו" בצבע משלו, כל מסך הוא תחנה
 const NAV = [
-  { group: "תמונת מצב", color: "#D9EEE1", text: "#1F7550", items: [
+  { group: "תמונת מצב", color: BRANCH_ID === "yavne" ? "#D9EEE1" : "#F8DAD7", text: BRANCH_ID === "yavne" ? "#1F7550" : "#A8423B", items: [
     { id: "dashboard", name: "דשבורד", mark: "ד" },
     { id: "pnl", name: "רווח והפסד", mark: "ר" },
     { id: "tasks", name: "משימות", mark: "מ" },
@@ -899,7 +906,7 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
       {tasks.filter(t => !t.done).length > 0 && (
         <div style={{ borderRadius: 14, overflow: "hidden", boxShadow: "0 4px 16px rgba(0,0,0,0.1)", border: "2px solid #E3E9E5" }}>
           {/* Header */}
-          <div style={{ background: "#23805A", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ background: BRAND_DEEP, padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <span style={{ fontSize: 22 }}>✅</span>
               <span style={{ fontWeight: 800, color: "#fff", fontSize: 16 }}>משימות פתוחות</span>
@@ -1051,7 +1058,7 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
 
       {/* AI Agent */}
       <div style={{ border: "1px solid #E3E9E5", borderRadius: 12, overflow: "hidden", background: "#fff" }}>
-        <div onClick={() => setShowAI(p => !p)} style={{ padding: "14px 20px", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", background: "#23805A" }}>
+        <div onClick={() => setShowAI(p => !p)} style={{ padding: "14px 20px", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", background: BRAND_DEEP }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <span style={{ fontSize: 24 }}>🤖</span>
             <div>
@@ -1356,7 +1363,7 @@ function Invoices({ onScan, invoices, setInvoices, suppliers, products, setSuppl
       <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #E3E9E5", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
         <span style={{ fontSize: 13, color: "#5F6B66" }}>📅 חודש:</span>
         <MonthPicker value={selectedMonth} onChange={setSelectedMonth} />
-        {selectedMonth !== currentMonthKey && <button onClick={() => setSelectedMonth(currentMonthKey)} style={{ background: "#23805A", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
+        {selectedMonth !== currentMonthKey && <button onClick={() => setSelectedMonth(currentMonthKey)} style={{ background: BRAND_DEEP, color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
         {selectedMonth !== currentMonthKey && <span style={{ fontSize: 11, color: "#B8862B", fontWeight: 600 }}>מציג {selectedMonth}</span>}
       </div>
 
@@ -1888,7 +1895,7 @@ function Sales({ sales, setSales }) {
       <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #E3E9E5", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
         <span style={{ fontSize: 13, color: "#5F6B66" }}>📅 חודש:</span>
         <MonthPicker value={selectedMonth} onChange={setSelectedMonth} />
-        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: "#23805A", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
+        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: BRAND_DEEP, color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
         {selectedMonth !== currentMonth && <span style={{ fontSize: 11, color: "#B8862B", fontWeight: 600 }}>מציג {selectedMonth}</span>}
       </div>
 
@@ -1907,7 +1914,7 @@ function Sales({ sales, setSales }) {
       <Card title="📥 ייבוא נתוני מכירות">
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 8 }}>
           <div>
-            <label style={{ background: "#23805A", color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontWeight: 700, fontSize: 13, opacity: importing ? 0.6 : 1, display: "inline-block" }}>
+            <label style={{ background: BRAND_DEEP, color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontWeight: 700, fontSize: 13, opacity: importing ? 0.6 : 1, display: "inline-block" }}>
               {importing ? "⏳ מעבד..." : "🖥️ ייבוא מ-Caspit (Excel)"}
               <input type="file" accept=".xlsx,.xls" style={{ display: "none" }}
                 onChange={e => e.target.files[0] && parseXlsxSales(e.target.files[0])} disabled={importing} />
@@ -2468,7 +2475,7 @@ function Hours({ hours, setHours, employees, setEmployees, sales, settings }) {
       <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #E3E9E5", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
         <span style={{ fontSize: 13, color: "#5F6B66" }}>📅 חודש:</span>
         <MonthPicker value={selectedMonth} onChange={setSelectedMonth} />
-        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: "#23805A", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
+        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: BRAND_DEEP, color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
         {selectedMonth !== currentMonth && <span style={{ fontSize: 11, color: "#B8862B", fontWeight: 600 }}>מציג {selectedMonth}</span>}
       </div>
 
@@ -2691,7 +2698,7 @@ function Deliveries({ onScan, deliveries, setDeliveries, suppliers, products, se
       <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #E3E9E5", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
         <span style={{ fontSize: 13, color: "#5F6B66" }}>📅 חודש:</span>
         <MonthPicker value={selectedMonth} onChange={setSelectedMonth} />
-        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: "#23805A", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
+        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: BRAND_DEEP, color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
         {selectedMonth !== currentMonth && <span style={{ fontSize: 11, color: "#B8862B", fontWeight: 600 }}>מציג {selectedMonth}</span>}
       </div>
 
@@ -2952,7 +2959,7 @@ function Expenses({ expenses, setExpenses }) {
       <div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #E3E9E5", borderRadius: 8, padding: "8px 14px", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
         <span style={{ fontSize: 13, color: "#5F6B66" }}>📅 חודש:</span>
         <MonthPicker value={selectedMonth} onChange={setSelectedMonth} />
-        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: "#23805A", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
+        {selectedMonth !== currentMonth && <button onClick={() => setSelectedMonth(currentMonth)} style={{ background: BRAND_DEEP, color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>← נוכחי</button>}
         {selectedMonth !== currentMonth && <span style={{ fontSize: 11, color: "#B8862B", fontWeight: 600 }}>מציג {selectedMonth}</span>}
       </div>
 
@@ -3696,7 +3703,7 @@ function CashDeposits({ cashDeposits, setCashDeposits, sales, employees = [] }) 
             <div style={{ fontSize: 12, color: "#5F6B66", marginBottom: 4 }}>הערה</div>
             <input value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} placeholder="לדוגמה: עילי הפקיד" style={inputStyle} />
           </div>
-          <Btn onClick={addDeposit} style={{ background: "#23805A", marginBottom: 1 }}>+ הוסף</Btn>
+          <Btn onClick={addDeposit} style={{ background: BRAND_DEEP, marginBottom: 1 }}>+ הוסף</Btn>
         </div>
       </Card>
 
