@@ -101,6 +101,8 @@ html, body { margin: 0; background: #F6F8F6; }
 .nyh-sign-big { font-family: 'Barlow Condensed', 'IBM Plex Sans Hebrew', sans-serif; font-weight: 700; font-size: 84px; line-height: 1; margin: 6px 0 10px; direction: ltr; text-align: right; }
 .nyh-sign-big small { font-size: 44px; font-weight: 500; margin-inline-end: 6px; }
 .nyh-sign-empty { font-size: 30px; font-weight: 700; margin: 10px 0 8px; }
+.nyh-sign-today { padding-inline-end: 28px; margin-inline-end: 4px; border-inline-end: 1px solid #CFE6D8; }
+@media (max-width: 720px) { .nyh-sign-today { padding-inline-end: 0; margin-inline-end: 0; border-inline-end: 0; padding-bottom: 14px; border-bottom: 1px solid #CFE6D8; width: 100%; } }
 .nyh-sign-sub { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 15px; color: #3B4742; }
 .nyh-sign-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .nyh-mp { display: inline-flex; align-items: center; gap: 2px; background: #fff; border: 1px solid #CCD6D0; border-radius: 10px; padding: 3px; }
@@ -879,6 +881,30 @@ function Dashboard({ invoices, sales, suppliers, products, settings, hours, empl
         return (
           <section className="nyh-sign">
             <div className="nyh-sign-head">
+              {isCurrentMonth && (() => {
+                const d0 = new Date();
+                const todayKey = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, "0")}-${String(d0.getDate()).padStart(2, "0")}`;
+                const t = sales.find((x) => x.date === todayKey);
+                const tk = t ? parseFloat(t.kupa) || 0 : 0, tw = t ? parseFloat(t.wolt) || 0 : 0;
+                const upd = lastUpdated.sales ? new Date(lastUpdated.sales) : null;
+                const updToday = upd && upd.toDateString() === new Date().toDateString();
+                return (
+                  <div className="nyh-sign-today">
+                    <div className="nyh-sign-label">המכירות היום, {new Date().toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "numeric" })}</div>
+                    {t && tk + tw > 0 ? (
+                      <>
+                        <div className="nyh-sign-big"><small>₪</small>{nis(tk + tw)}</div>
+                        <div className="nyh-sign-sub">קופה ₪{nis(tk)}, וולט ₪{nis(tw)}{updToday ? `, נכון ל-${upd.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" })}` : ""}</div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="nyh-sign-empty">עוד לא התעדכן</div>
+                        <div className="nyh-sign-sub">המכירות של היום נכנסות בעדכון של אחר הצהריים.</div>
+                      </>
+                    )}
+                  </div>
+                );
+              })()}
               <div>
                 <div className="nyh-sign-label">{totalSales > 0 ? `סך המכירות, ${monthLabel}` : monthLabel}</div>
                 {totalSales > 0 ? (
