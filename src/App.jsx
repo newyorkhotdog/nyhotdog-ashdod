@@ -177,6 +177,10 @@ html, body { margin: 0; background: #F6F8F6; }
   .nyh-stop-note { grid-column: 2; grid-row: 2; margin: 0; }
   .nyh-stop-amount { grid-column: 3; grid-row: 1 / span 2; font-size: 24px; }
 }
+.nyh-drop { border: 2px dashed transparent; transition: border-color .12s, background .12s; }
+.nyh-drop.is-over { border-color: #2E9E6B; background: #F1F6F3; }
+.nyh-drop-hint { margin-top: 12px; font-size: 13px; color: #5F6B66; }
+@media (max-width: 720px) { .nyh-drop-hint { display: none; } }
 .nyh-flags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .nyh-doc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
 .nyh-doc-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0 6px; }
@@ -3189,6 +3193,16 @@ const DOC_TOOL = {
   },
 };
 
+// תאריך מהתעודה: מקבל גם 02/12/2026 או 2.12.26, ומחזיר YYYY-MM-DD
+function normDocDate(raw) {
+  const t = String(raw || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const m = t.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})$/);
+  if (!m) return today();
+  const y = m[3].length === 2 ? "20" + m[3] : m[3];
+  return `${y}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+}
+
 // קריאת תעודה (עמוד אחד או יותר) והחזרת מסמך ממתין לאישור
 async function readSupplierDoc(files, { suppliers, products }) {
   const pagesForAi = [];
@@ -3221,7 +3235,7 @@ ${JSON.stringify(catalog)}
 7. subtotal הוא הסכום לפני מע״מ כפי שרשום בתעודה, total הוא הסכום לתשלום כולל מע״מ. מה שלא רשום: null.
 8. pageNote: אם רשום מספר עמוד מתוך כמה (למשל "1/2") החזר אותו, אחרת ריק.
 
-החזר את התוצאה דרך הכלי save_document בלבד.`;
+חובה להחזיר את התוצאה בקריאה לכלי save_document. אל תכתוב תשובה בטקסט.`;
 
   const ask = async (extra) => {
     const response = await fetch("/api/scan", {
@@ -3231,7 +3245,7 @@ ${JSON.stringify(catalog)}
         model: "claude-sonnet-5-5",
         max_tokens: 8000,
         tools: [DOC_TOOL],
-        tool_choice: { type: "tool", name: "save_document" },
+        tool_choice: { type: "auto" },
         messages: [{ role: "user", content: [
           ...pagesForAi.map((p) => ({ type: p.mediaType === "application/pdf" ? "document" : "image", source: { type: "base64", media_type: p.mediaType, data: p.base64 } })),
           { type: "text", text: prompt + extra },
@@ -3293,7 +3307,7 @@ ${JSON.stringify(catalog)}
     id: newId(), v: 2, timestamp: new Date().toISOString(), status: "pending",
     docType: r.docType === "delivery" ? "delivery" : "invoice",
     supId: sup ? sup.id : "", supName: sup ? sup.name : scanName,
-    date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || "") ? r.date : today(), docNum: String(r.docNum || "").trim(),
+    date: normDocDate(r.date), docNum: String(r.docNum || "").trim(),
     pageNote: String(r.pageNote || ""), docSubtotal: n2(r.subtotal) || null, docTotal: n2(r.total) || null,
     notes: String(r.notes || ""), lines, pages,
   };
@@ -3440,10 +3454,27 @@ function DocIntake({ suppliers, products, invoices, deliveries, pending, setPend
   const [lastId, setLastId] = useState(null);
   const previews = useRef([]);
   const addFiles = (list) => {
-    const picked = Array.from(list || []);
+    const picked = Array.from(list || []).filter((f) => f && (String(f.type).startsWith("image/") || f.type === "application/pdf"));
     if (picked.length === 0) return;
     setError(""); setLastId(null);
     setFiles((prev) => [...prev, ...picked.map((file) => ({ file, url: file.type === "application/pdf" ? "" : URL.createObjectURL(file) }))].slice(0, 4));
+  };
+  const [dragging, setDragging] = useState(false);
+  const adder = useRef(addFiles);
+  adder.current = addFiles;
+  // הדבקה מהלוח (Ctrl+V), למשל תמונה שהועתקה מווטסאפ
+  useEffect(() => {
+    const onPaste = (e) => {
+      const list = Array.from((e.clipboardData && e.clipboardData.files) || []);
+      if (list.length > 0) { e.preventDefault(); adder.current(list); }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, []);
+  const dropProps = {
+    onDragOver: (e) => { e.preventDefault(); if (!busy) setDragging(true); },
+    onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false); },
+    onDrop: (e) => { e.preventDefault(); setDragging(false); if (!busy) addFiles(e.dataTransfer.files); },
   };
   useEffect(() => { previews.current = files; }, [files]);
   useEffect(() => () => { previews.current.forEach((f) => f.url && URL.revokeObjectURL(f.url)); }, []);
@@ -3465,7 +3496,7 @@ function DocIntake({ suppliers, products, invoices, deliveries, pending, setPend
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 720 }}>
-      <div className="nyh-card">
+      <div className={"nyh-card nyh-drop" + (dragging ? " is-over" : "")} {...dropProps}>
         <div className="nyh-card-title">צילום תעודה מספק</div>
         <div style={{ color: T.mute, fontSize: 14, marginBottom: 14 }}>חשבונית או תעודת משלוח, תעודה אחת בכל פעם. אם יש לה כמה עמודים, הוסף את כולם לפני הקריאה.</div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -3478,6 +3509,7 @@ function DocIntake({ suppliers, products, invoices, deliveries, pending, setPend
             <input type="file" accept="image/*,application/pdf" multiple style={{ display: "none" }} disabled={busy} onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
           </label>
         </div>
+        <div className="nyh-drop-hint">{dragging ? "שחרר כאן כדי להוסיף" : "במחשב אפשר גם לגרור לכאן תמונה מווטסאפ, או להדביק עם Ctrl+V"}</div>
 
         {files.length > 0 && (
           <>
